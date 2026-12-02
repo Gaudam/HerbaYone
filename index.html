@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Unforgotten — Yone Top Companion (Patch 26.23 · All 173 Champions)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#07090f',
+            panel: '#0e111b',
+            card: '#151926',
+            crimson: '#ef4444',
+            ember: '#f97316',
+            spiritrose: '#f43f5e',
+            blade: '#22d3ee',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom slim scrollbar for champion picker */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090c14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #283046;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ef4444;
+    }
+
+    /* Subtle Azakana crimson + ember + steel-blade radial aura */
+    .azakana-bg {
+      background-color: #07090f;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(239, 68, 68, 0.16), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.11), transparent 32%),
+        radial-gradient(circle at 50% 95%, rgba(34, 211, 238, 0.09), transparent 38%);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="azakana-bg text-slate-100 font-sans min-h-screen antialiased selection:bg-rose-500/40 selection:text-white overflow-x-hidden">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-obsidian/90 border-b border-slate-800/80">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 via-orange-500 to-cyan-400 p-[2px] shadow-lg shadow-red-600/25 shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-obsidian flex items-center justify-center">
+            <!-- Yone Dual Blades Inline SVG (Steel Katana + Crimson Azakana Blade) -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 19L18 6" stroke="#22d3ee" stroke-width="2" />
+              <path d="M15 5L19 5L19 9" stroke="#22d3ee" stroke-width="1.8" />
+              <path d="M7 14L10 17" stroke="#22d3ee" stroke-width="2" />
+              <path d="M19 19L6 6" stroke="#ef4444" stroke-width="2.2" />
+              <path d="M9 5L5 5L5 9" stroke="#f43f5e" stroke-width="1.8" />
+              <path d="M17 14L14 17" stroke="#f97316" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">THE UNFORGOTTEN</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/35">
+              Patch 26.23 · All 173 Champs
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">Yone Top Companion — Core Top + Every Off-Meta Pick</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Mode Toggle, Lane Crisis Button, 2-Game Block Tracker -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- ADHD vs Pro Coach Mode Switch -->
+        <div class="flex items-center bg-panel border border-slate-700/80 rounded-xl p-1" role="group" aria-label="Explanation Mode">
+          <button id="btnModeAdhd" type="button" onclick="setMode('adhd')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md">
+            <span>⚡</span>
+            <span>ADHD Mode</span>
+          </button>
+          <button id="btnModePro" type="button" onclick="setMode('pro')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white">
+            <span>🧠</span>
+            <span>Pro Coach</span>
+          </button>
+        </div>
+
+        <!-- Lane Crisis Flowchart Trigger -->
+        <button type="button" onclick="openCrisisModal()"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 transition-all flex items-center gap-1.5">
+          <span>🔥</span>
+          <span class="hidden sm:inline">Lane Crisis?</span>
+          <span class="sm:hidden">Crisis</span>
+        </button>
+
+        <!-- ADHD 2-Game Session Block Tracker -->
+        <button id="sessionBtn" type="button" onclick="advanceSession()" title="Click after each SoloQ game (2-game anti-autopilot block)"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-panel hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition-all flex items-center gap-1.5">
+          <span id="sessionDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="sessionText">Block: 0/2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN: Champion Selector (4 cols on desktop) -->
+      <aside class="lg:col-span-4 bg-panel/95 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 shadow-2xl lg:sticky lg:top-[76px]">
+        <!-- Search Input -->
+        <div class="relative mb-2.5">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="champSearch" type="text" autocomplete="off"
+            placeholder="Search all 173 champions (Press '/' to focus)..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-obsidian border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/25 transition-all" />
+          <button id="clearSearchBtn" type="button" onclick="clearSearch()"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-lg">
+            ✕
+          </button>
+        </div>
+
+        <!-- Lane Scope Tabs: All (173) / Core Top / Off-Meta Top -->
+        <div id="laneScopeBar" class="grid grid-cols-3 gap-1.5 mb-2.5 bg-obsidian p-1 rounded-xl border border-slate-800/90">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Threat / Archetype Quick Filters -->
+        <div id="filterBar" class="flex flex-wrap gap-1.5 mb-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Champion Count & Difficulty Legend -->
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-1">
+          <span id="champCountLabel">Showing 173 of 173 matchups</span>
+          <span class="text-slate-500">🔴 Hard · 🟡 Skill · 🟢 Favored</span>
+        </div>
+
+        <!-- Scrollable Champion Grid -->
+        <div id="champGrid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2 max-h-[340px] lg:max-h-[calc(100vh-335px)] overflow-y-auto pr-1">
+          <!-- Champion buttons injected by JS -->
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Active Matchup Dashboard (8 cols on desktop) -->
+      <section id="matchupSection" class="lg:col-span-8 space-y-4">
+
+        <!-- Matchup Detail Container -->
+        <div id="matchupCard" class="fade-in bg-panel/95 border border-slate-800/90 rounded-2xl overflow-hidden shadow-2xl">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Bottom Row: Loading Screen Checklist + Tab-Screen Counter Rule -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- 5-Second Loading Screen ADHD Checklist -->
+          <div class="bg-panel/90 border border-slate-800/90 rounded-2xl p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-base">✅</span>
+                <h3 class="text-sm font-extrabold text-white tracking-tight">Loading Screen Checklist</h3>
+              </div>
+              <button type="button" onclick="resetChecklist()"
+                class="text-[11px] font-semibold text-slate-400 hover:text-cyan-300 transition-colors">
+                Reset
+              </button>
+            </div>
+            <div id="checklistItems" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Interactive Tab-Screen Counter Rule -->
+          <div class="bg-panel/90 border border-slate-800/90 rounded-2xl p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-base">📌</span>
+                <h3 class="text-sm font-extrabold text-white tracking-tight">Tab-Screen Counter Rule</h3>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Click to Filter</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <button type="button" onclick="setFilter('antiauto')" class="w-full text-left p-2.5 rounded-xl bg-obsidian/80 hover:bg-slate-800/80 border border-cyan-500/25 transition-all">
+                <div class="font-bold text-cyan-300 mb-0.5">🛡️ Steelcaps / Warden's / Anti-Auto Rushers</div>
+                <p class="text-slate-300 leading-relaxed"><strong class="text-white">Stop ego auto-trading!</strong> Farm to BoRK + LDR; poke with max-range <code class="text-cyan-300">W</code> %HP magic damage.</p>
+              </button>
+              <button type="button" onclick="setFilter('statcheck')" class="w-full text-left p-2.5 rounded-xl bg-obsidian/80 hover:bg-slate-800/80 border border-orange-500/25 transition-all">
+                <div class="font-bold text-orange-300 mb-0.5">🪓 Stat-Check Bruisers (Zaahen / Darius / Sett)</div>
+                <p class="text-slate-300 leading-relaxed">Concede Lv 1–2 push. Short <code class="text-cyan-300">E-Q3-W-E2</code> trades ONLY; never brawl into their stacked passive.</p>
+              </button>
+              <button type="button" onclick="setFilter('burst')" class="w-full text-left p-2.5 rounded-xl bg-obsidian/80 hover:bg-slate-800/80 border border-rose-500/25 transition-all">
+                <div class="font-bold text-rose-300 mb-0.5">💥 Burst / Point-Click CC (Renekton / Pantheon / Locke)</div>
+                <p class="text-slate-300 leading-relaxed"><strong class="text-white">Bone Plating + Exhaust/Shieldbow.</strong> Wait 2s in teamfights for hard CC to be spent before E-R.</p>
+              </button>
+              <button type="button" onclick="setFilter('ranged')" class="w-full text-left p-2.5 rounded-xl bg-obsidian/80 hover:bg-slate-800/80 border border-purple-500/25 transition-all">
+                <div class="font-bold text-purple-300 mb-0.5">🏹 Ranged / Off-Meta Cheese (Vayne / Mel / Yunara)</div>
+                <p class="text-slate-300 leading-relaxed"><strong class="text-white">Doran's Shield + Second Wind + Fleet.</strong> Give Lv 1–2 prio; run them down at Berserker's + Lv 6.</p>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: "Lane Crisis & 1v9 Tempo Flowchart" -->
+  <div id="crisisModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeCrisisModal(event)">
+    <div class="bg-panel border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span>🔥</span> Lane Crisis &amp; 1v9 Tempo Flowchart (Patch 26.23)
+          </h2>
+          <p class="text-xs text-slate-400">Tap your exact in-game situation for the Challenger Yone Top recovery or carry play.</p>
+        </div>
+        <button type="button" onclick="hideCrisisModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+
+      <!-- Situation Selector Pills -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+        <button id="crisisTab1" type="button" onclick="selectCrisisScenario(1)" class="p-3 rounded-xl border text-left transition-all bg-rose-500/20 border-rose-500 text-white">
+          <div class="text-xs font-extrabold mb-0.5">1. Camped / 0–2 Behind</div>
+          <div class="text-[11px] text-slate-300">Hit BoRK + Shieldbow safely</div>
+        </button>
+        <button id="crisisTab2" type="button" onclick="selectCrisisScenario(2)" class="p-3 rounded-xl border text-left transition-all bg-obsidian border-slate-800 text-slate-300 hover:border-slate-600">
+          <div class="text-xs font-extrabold mb-0.5">2. Enemy Freezes on You</div>
+          <div class="text-[11px] text-slate-400">Break freeze without inting</div>
+        </button>
+        <button id="crisisTab3" type="button" onclick="selectCrisisScenario(3)" class="p-3 rounded-xl border text-left transition-all bg-obsidian border-slate-800 text-slate-300 hover:border-slate-600">
+          <div class="text-xs font-extrabold mb-0.5">3. Won Lane → 1v9</div>
+          <div class="text-[11px] text-slate-400">1-3-1 tempo &amp; TP flank angles</div>
+        </button>
+      </div>
+
+      <!-- Dynamic Scenario Answer Box -->
+      <div id="crisisAnswerBox" class="p-4 rounded-xl bg-obsidian border border-slate-800 space-y-3 text-sm">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-rose-500/45 text-rose-200 text-xs font-bold shadow-2xl fade-in">
+    Copied!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & CONFIGURATION (PATCH 26.23 / DDRAGON 16.23.1)
+    // =========================================================================
+    const DDRAGON_VER = '16.23.1';
+
+    let appState = {
+      mode: 'adhd',             // 'adhd' | 'pro'
+      laneScope: 'all',         // 'all' | 'top' | 'offmeta'
+      filter: 'all',            // 'all' | 'burst' | 'statcheck' | 'antiauto' | 'tank' | 'ranged'
+      searchQuery: '',
+      selectedId: 'zaahen',     // Default to Zaahen!
+      gameState: 'even',        // 'even' | 'behind'
+      sessionGames: 0,
+      checklist: [false, false, false, false]
+    };
+
+    const CHECKLIST_LABELS = [
+      { id: 0, title: 'Summoners & Resolve Row 2', desc: 'Bone Plating vs burst/stat-checks, Second Wind vs poke? TP default or Exhaust vs heavy dive?' },
+      { id: 1, title: 'Lock In E Snap-Back Trigger', desc: 'Know the exact spell/CC that punishes your E body before you ever press E forward.' },
+      { id: 2, title: 'Berserker\'s / 1.33s Q CD Spike', desc: 'Hit 1100g Greaves + Vamp/BoRK cleanly. No ego 1v1s before your Attack Speed spike.' },
+      { id: 3, title: 'Side-Lane Split & 10 CS/min', desc: 'Never ARAM mid! Push sidewaves opposite objective, farm camps, and flank with TP + Fog R.' }
+    ];
+
+    const FILTERS = [
+      { id: 'all', label: 'All', icon: '⚔️' },
+      { id: 'burst', label: 'Burst / CC', icon: '💥' },
+      { id: 'statcheck', label: 'Stat-Check', icon: '🪓' },
+      { id: 'antiauto', label: 'Anti-Auto', icon: '🛡️' },
+      { id: 'tank', label: 'Tanks', icon: '🏔️' },
+      { id: 'ranged', label: 'Ranged / Kite', icon: '🏹' }
+    ];
+
+    // =========================================================================
+    // 2. ARCHETYPE PRESETS FOR PATCH 26.23 YONE TOP
+    // =========================================================================
+    const PRESETS = {
+      statcheck: {
+        summoners: 'Flash + Teleport',
+        summonerWhy: 'Lets you survive Lv 1–3 stat-checks, match sidewaves, and convert S2026 Unleashed TP flanks.',
+        runes: { keystone: 'Lethal Tempo', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Bone Plating · Overgrowth', shards: 'AS · Adaptive · Scaling HP' },
+        starter: "Doran's Blade",
+        firstBack: "Berserker's Greaves (1100g) + Vamp Scepter",
+        coreBuild: "Blade of the Ruined King → Immortal Shieldbow → Infinity Edge",
+        situational: "Death's Dance / Mortal Reminder / Jak'Sho",
+        behindPivot: "Plated Steelcaps + Vamp Scepter → Shieldbow + Death's Dance"
+      },
+      statcheck_heal: {
+        summoners: 'Flash + Teleport (or Ignite)',
+        summonerWhy: 'TP protects sidewaves; Ignite optional if you want early Anti-Heal kill pressure.',
+        runes: { keystone: 'Lethal Tempo', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Bone Plating · Overgrowth', shards: 'AS · Adaptive · Flat HP' },
+        starter: "Doran's Blade",
+        firstBack: "Berserker's Greaves (1100g) + Executioner's (800g) or Vamp",
+        coreBuild: "Blade of the Ruined King → Immortal Shieldbow → Mortal Reminder",
+        situational: "Infinity Edge / Death's Dance / Guardian Angel",
+        behindPivot: "Plated Steelcaps + Executioner's → Shieldbow"
+      },
+      burst: {
+        summoners: 'Flash + Exhaust (or Teleport)',
+        summonerWhy: 'Exhaust shuts down point-click burst/all-ins; TP if playing strictly for 2-item sidewave scaling.',
+        runes: { keystone: 'Lethal Tempo', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Bone Plating · Overgrowth', shards: 'AS · Adaptive · Flat HP' },
+        starter: "Doran's Blade (or Shield)",
+        firstBack: "Berserker's Greaves (1100g) + Vamp Scepter",
+        coreBuild: "Blade of the Ruined King → Immortal Shieldbow → Infinity Edge",
+        situational: "Death's Dance / Guardian Angel / Jak'Sho",
+        behindPivot: "Defensive Boots + Vamp Scepter → Shieldbow + Death's Dance"
+      },
+      burst_ap: {
+        summoners: 'Flash + Teleport',
+        summonerWhy: 'Survive early AP burst/poke and dominate sidewaves once BoRK + Shieldbow come online.',
+        runes: { keystone: 'Fleet Footwork (or LT)', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Second Wind · Overgrowth', shards: 'AS · Adaptive · Flat HP' },
+        starter: "Doran's Shield",
+        firstBack: "Berserker's Greaves (1100g) + Vamp Scepter",
+        coreBuild: "Blade of the Ruined King → Immortal Shieldbow → Infinity Edge",
+        situational: "Wit's End / Death's Dance / Jak'Sho",
+        behindPivot: "Mercury's Treads + Vamp Scepter → Shieldbow + Wit's End"
+      },
+      antiauto: {
+        summoners: 'Flash + Teleport',
+        summonerWhy: 'Mandatory to avoid getting neutralized; farm to BoRK + LDR and win sidewaves/5v5s.',
+        runes: { keystone: 'Lethal Tempo', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Second Wind · Overgrowth', shards: 'AS · Adaptive · Scaling HP' },
+        starter: "Doran's Shield (or Blade)",
+        firstBack: "Berserker's Greaves (1100g) + Vamp Scepter",
+        coreBuild: "Blade of the Ruined King → Immortal Shieldbow → Lord Dominik's Regards",
+        situational: "Infinity Edge / Wit's End / Death's Dance",
+        behindPivot: "Vamp Scepter + Berserker's → BoRK + LDR (zero ego trades!)"
+      },
+      tank: {
+        summoners: 'Flash + Teleport',
+        summonerWhy: 'Free BoRK scaling lane; TP matches objective tempo and 1-3-1 sidelane pressure.',
+        runes: { keystone: 'Lethal Tempo', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Second Wind · Overgrowth', shards: 'AS · Adaptive · Scaling HP' },
+        starter: "Doran's Blade",
+        firstBack: "Berserker's Greaves (1100g) → Rush BoRK!",
+        coreBuild: "Blade of the Ruined King → Immortal Shieldbow → Lord Dominik's Regards",
+        situational: "Infinity Edge / Death's Dance / Bloodthirster",
+        behindPivot: "Berserker's + Vamp Scepter → BoRK + LDR"
+      },
+      ranged_ad: {
+        summoners: 'Flash + Teleport',
+        summonerWhy: 'Mandatory vs ranged poke so you never bleed plates on early resets.',
+        runes: { keystone: 'Fleet Footwork', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Second Wind · Overgrowth', shards: 'AS · Adaptive · Flat HP' },
+        starter: "Doran's Shield (Mandatory)",
+        firstBack: "Berserker's Greaves (1100g) + Vamp Scepter",
+        coreBuild: "Yun Tal Wildarrows (or BoRK) → Immortal Shieldbow → Infinity Edge",
+        situational: "Death's Dance / Guardian Angel / Bloodthirster",
+        behindPivot: "Plated Steelcaps + Vamp Scepter → Shieldbow"
+      },
+      ranged_ap: {
+        summoners: 'Flash + Teleport',
+        summonerWhy: 'Survive early ranged AP poke and punish their immobility in the long top lane.',
+        runes: { keystone: 'Fleet Footwork', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Second Wind · Overgrowth', shards: 'AS · Adaptive · Flat HP' },
+        starter: "Doran's Shield (Mandatory)",
+        firstBack: "Berserker's Greaves (1100g) + Vamp Scepter",
+        coreBuild: "Blade of the Ruined King → Immortal Shieldbow → Infinity Edge",
+        situational: "Wit's End / Death's Dance / Guardian Angel",
+        behindPivot: "Mercury's Treads + Vamp Scepter → Shieldbow + Wit's End"
+      },
+      enchanter: {
+        summoners: 'Flash + Teleport',
+        summonerWhy: 'Free 10 CS/min scaling lane; TP lets you match their mid-game teamfight utility.',
+        runes: { keystone: 'Lethal Tempo (or Fleet)', primary: 'Absorb Life · Alacrity · Last Stand', secondary: 'Second Wind · Overgrowth', shards: 'AS · Adaptive · Scaling HP' },
+        starter: "Doran's Shield",
+        firstBack: "Berserker's Greaves (1100g) + Vamp Scepter",
+        coreBuild: "Yun Tal Wildarrows (or BoRK) → Immortal Shieldbow → Infinity Edge",
+        situational: "Mortal Reminder / Wit's End / Death's Dance",
+        behindPivot: "Berserker's + Vamp Scepter → BoRK (never dive into their CC!)"
+      }
+    };
+
+    // =========================================================================
+    // 3. ALL 173 LEAGUE OF LEGENDS CHAMPIONS (PATCH 26.23 · ALPHABETICAL)
+    //    Format: [name, ddragon, lane, diff, tags, preset, threatLabel,
+    //             winRuleAdhd, eSpacing, q3wTrigger, doNotBuild, wavePlanAdhd, overrides?]
+    // =========================================================================
+    const RAW_CHAMPS = [
+      // --- A (14) ---
+      ['Aatrox','Aatrox','top','Favored',['statcheck'],'statcheck','Q Sweetspots + W Chain Pull',
+        'Sidestep Q1/Q2 with E speed, dash INSIDE Q1/Q2 or sideways out of W chain. You out-DPS him hard!',
+        'Use E reactively when he casts Q1 or W chain—use the side-dash to escape W box instantly.',
+        'Hold Q3 to dash past his Q3 sweetspot. Use W shield right before his Passive auto hits.',
+        'Do NOT rush Executioner\'s before Berserker\'s Greaves—Move Speed dodges his Qs better than Grievous.',
+        'Respect Lv 4–5 Q poke, then run him down at 1100g Greaves. Freeze on the bounce—Aatrox hates long lanes.'],
+      ['Ahri','Ahri','offmeta','Favored',['ranged','burst'],'ranged_ap','E Charm Interrupt + 3-Dash R Kite',
+        'Dodge E Charm = she has 0 self-peel! Force her R dashes with E+Q3, then kill her on the next E.',
+        'Use E sideways to dodge E Charm; NEVER snap back in a straight line while her Charm is up.',
+        'Keep minions between you and E Charm. Buffer R through her Charm if needed, or save R for after R3.',
+        'Do NOT throw Q3 straight at her while E Charm is up—she interrupts your dash mid-air!',
+        'Sustain Q poke with D-Shield + Second Wind. Freeze Wave 5—Ahri top runs OOM fast in a long lane.'],
+      ['Akali','Akali','top','Hard',['burst'],'burst_ap','W Shroud Stall + E2 Burst',
+        'Survive Lv 1–5 with D-Shield + Second Wind. NEVER E into her W Shroud. Out-scale her at 2 items!',
+        'HOLD E until her W Shroud is on cooldown (20s), or use E2 to dodge her E2 recast under tower.',
+        'Sweep her Shroud with W cleave (hits invisible Akali + gives shield!). Hold R for after E1.',
+        'Do NOT press E forward while her W Smoke Shroud is up—she waits out E and kills your snapback!',
+        'Let her push early and farm under tower with Fleet + D-Shield. At BoRK + Shieldbow she cannot 1v1 you.'],
+      ['Akshan','Akshan','offmeta','Hard',['ranged'],'ranged_ad','Double-Auto Shield + E Swing Kite',
+        'D-Shield + Second Wind + Fleet! Bodyblock his E swing path to stop his escape and one-shot him.',
+        'Wait for him to waste E swing or stand directly in his swing arc during E to cancel his getaway.',
+        'Match his Passive shield trades with W shield. Hold R strictly for AFTER he commits E Heroic Swing.',
+        'Do NOT eat free double-autos Levels 1–3 for caster minions—give early CS cleanly!',
+        'Concede Wave 1–3. At 1100g Greaves + Vamp, Akshan is paper-thin if you interrupt his E swing.'],
+      ['Alistar','Alistar','offmeta','Favored',['tank','burst'],'tank','W-Q Headbutt Pulverize + R 75% DR',
+        'Free BoRK scaling lane! Never stand near his turret (W-Q knockback), and snap back when he presses R.',
+        'Press E forward to bait his R Unbreakable Will, then E2 snapback out until his 7s DR ends.',
+        'Use W %HP magic poke on cooldown. Hold Q3/R to chase after his W knockback.',
+        'Do NOT dive Alistar under tower—his W-Q-E locks you under turret for 4 seconds!',
+        'Freeze center lane and farm 10 CS/min to BoRK + LDR. He has zero waveclear and zero solo kill threat.'],
+      ['Ambessa','Ambessa','top','Skill',['statcheck','burst'],'statcheck','Multi-Dash Kite + Eclipse Burst + R',
+        'Punish her long Lv 1–5 cooldowns! Trade right AFTER she uses W shield. Never eat free Eclipse procs.',
+        'Use E to match her dash distance when she kites out after Q2, then snap back before her CDs return.',
+        'Match her W shield with your W shield. Hold R to counter-buffer her R Public Execution line-up.',
+        'Do NOT throw raw Q3 or R while all her Q/E dashes are up—she effortlessly sidesteps them.',
+        'Abuse her weak Lv 1–3 energy economy with max-range Qs. At BoRK + Shieldbow you win extended LT fights.'],
+      ['Amumu','Amumu','offmeta','Favored',['tank','burst'],'tank','Double Q Bandage + R AoE Stun',
+        'Stand behind minions vs Q! Rush Berserker\'s → BoRK and melt him in sidelanes.',
+        'Use E sideways to dodge Q Bandage Toss; you can E2 snapback out of his follow-up if timed.',
+        'Use W shield to absorb his E Tantrum/W burn. Buffer R through his R if committing for lethal.',
+        'Do NOT fight him inside a huge enemy minion wave—his E cooldown resets on every minion auto!',
+        'Free BoRK scaling lane. Keep minions between you and Q, and run him down on every wave bounce.'],
+      ['Anivia','Anivia','offmeta','Skill',['ranged','burst'],'ranged_ap','Q Stun + W Ice Wall + Passive Egg',
+        'Dodge Q stun = she dies! Jump over her W Ice Wall with Q3, E, or R, and pop her Passive Egg cleanly.',
+        'Use E sideways to dodge Q Flash Frost; snap back with E2 if she drops R Glacial Storm on you.',
+        'Save Q3 or R to dash straight over her W Ice Wall! Keep Lethal Tempo stacked to kill Egg fast.',
+        'Do NOT tank her R storm + E double-damage combo while standing still.',
+        'Survive Lv 1–5 with D-Shield + Second Wind. She is super immobile—freeze Wave 5 and run her down.'],
+      ['Annie','Annie','offmeta','Skill',['ranged','burst'],'burst_ap','4-Stack Passive Point-Click Stun + Tibbers',
+        'Track her 4-stack Stun bar! Trade ONLY when she wastes stun on a minion, and rush Shieldbow/Wit\'s.',
+        'NEVER E forward when she has 4 stacks + Tibbers up—she stuns your face and one-shots you.',
+        'Use W shield right as she walks up for Q poke. All-in immediately when her white stun ring drops!',
+        'Do NOT ignore her R Tibbers burst at Lv 6 if you are below 65% HP.',
+        'Concede prio when stun is up; once she uses Q to last-hit a cannon, E + Q3 kills her in a long lane.'],
+      ['Aphelios','Aphelios','offmeta','Favored',['ranged'],'ranged_ad','Red/White Chakram DPS + Gravitum Root',
+        'Respect White Chakram stacks in melee! Otherwise D-Shield + Greaves + E-R one-shots his zero-dash kit.',
+        'Engage with E + Q3 whenever he does NOT have White (Crescendum) or Purple (Gravitum) active.',
+        'Use W shield to absorb Calibrum/Severum poke. R onto him from fog—he has zero dashes!',
+        'Do NOT walk into stacked White Chakrams in melee range—wait 5s for his Chakrams to expire!',
+        'Give Lv 1–2 prio, hit 1100g Greaves, freeze Wave 5, and farm his immobile kit on repeat.'],
+      ['Ashe','Ashe','offmeta','Favored',['ranged'],'ranged_ad','Perma-Slow Kite + Point-Blank R Arrow',
+        'D-Shield + Second Wind + Fleet! Sidestep/cleanse her R arrow with E2, then one-shot her zero-dash kit.',
+        'CHALLENGER TRICK: Press E2 right as her R Arrow hits—Yone E2 cleanses her R stun completely!',
+        'Stand behind minions vs W Volley. Once you land Q3 or R, she has zero escapes and dies instantly.',
+        'Do NOT walk at her in open lane pre-Greaves without Q3—her passive slow kites you down.',
+        'Concede Wave 1–3. At 1100g Greaves + Vamp, freeze near your tower and run her down every E.'],
+      ['Aurelion Sol','Aurelion Sol','offmeta','Favored',['ranged'],'ranged_ap','Q Breath + W Flight + E Singularity',
+        'Free lane! Cancel his W Astral Flight with Q3 or R, and run him down every time he channels Q.',
+        'Use E sideways to dodge E Singularity and stick to him during Q breath—he cannot kite Yone.',
+        'HOLD Q3 or R to instantly interrupt his W flight escape! Free kills from Level 3 onward.',
+        'Do NOT let him free-stack Stardust on waves for 15 minutes—freeze and zone him off XP!',
+        'Punish his weak Lv 1–5 hard. Freeze Wave 5 and kill him on repeat before he scales.'],
+      ['Aurora','Aurora','top','Hard',['ranged'],'ranged_ap','3-Hit %HP Magic + W Invisibility Kite',
+        'D-Shield + Second Wind + Fleet ignores her poke. Bait W hop first, then run her down with E + BoRK!',
+        'Use E ONLY with Q3 stacked to force her W hop; cast E outside her R so E2 pulls you OUT of her cage!',
+        'Use W to absorb her Q2 recast. Remember: E2 snapback escapes her R wall cleanly.',
+        'Do NOT commit E + Q3 while her W invisibility hop is up—she hops over Q3 and chunks you.',
+        'Concede Wave 1–3 gracefully, farm to 1100g Greaves + Vamp. Once BoRK is finished she cannot survive.'],
+      ['Azir','Azir','offmeta','Skill',['ranged'],'ranged_ap','Soldier Poke + E-Q Dash + R Wall',
+        'D-Shield + Second Wind! Bait his E-Q drift (16s CD) first, and watch his R turret-shove angle.',
+        'Force his E-Q escape with Q3, then all-in on the next E. Never E into his turret range post-6!',
+        'Use W shield to absorb Q soldier poke. Save R to dash THROUGH his R wall after he casts it!',
+        'Do NOT stand in front of his tower post-6—he will Shurima Shuffle you under turret.',
+        'Survive Lv 1–4 poke. Once you hit BoRK + Greaves, he cannot match your sidelane pressure.'],
+
+      // --- B (6) ---
+      ['Bard','Bard','offmeta','Favored',['ranged'],'enchanter','Q Wall Stun + Meep Slow + E Portal',
+        'Stay off walls vs Q stun! Punish his weak waveclear and take 3 plates whenever he roams for chimes.',
+        'Use E sideways to dodge Q Cosmic Binding; snap back with E2 to dodge his R Tempered Fate stasis!',
+        'Hold Q3/R to punish him when he walks up for Meep autos. Shove his tower whenever he leaves lane.',
+        'Do NOT stand lined up with a minion or wall—his Q stuns for 1.8s!',
+        'Free 10 CS/min lane. Rush Greaves → BoRK, punish his roams by devouring top turret plates.'],
+      ["Bel'Veth",'Belveth','offmeta','Skill',['statcheck'],'statcheck','4-Direction Q Dashes + E 70% DR + W Knockup',
+        'Dodge her W knockup with E! NEVER dump Q3/R into her E Royal Maelstrom (70% damage reduction)!',
+        'Use E sideways to dodge W Above and Below; snap back when she channels E so she heals 0 HP.',
+        'Wait out her 1.5s E channel before committing R. Match her early dashes with W shield + Lethal Tempo.',
+        'Do NOT fight her inside her E Maelstrom—step back 1.5s, then finish her off!',
+        'Respect her Lv 1–3 Q dash cheese. At BoRK + Shieldbow + IE you out-teamfight her massively.'],
+      ['Blitzcrank','Blitzcrank','offmeta','Favored',['tank','burst'],'tank','Q Rocket Grab + E Knockup + R Shield Break',
+        'Stand behind minions vs Q! WARNING: His R Static Field SHATTERS your W & Shieldbow shields!',
+        'Use E sideways to dodge Q hook; if he misses Q (20s CD), run him down the entire lane!',
+        'Save W shield for AFTER his R if possible. Rush BoRK—he melts instantly once Q is down.',
+        'Do NOT get hooked under his turret—always keep a melee minion between you and Blitz!',
+        'Free BoRK scaling lane. Punish every missed Q and out-farm him by 50+ CS.'],
+      ['Brand','Brand','offmeta','Skill',['ranged','burst'],'ranged_ap','Passive 3-Hit Blaze + Q Stun + R Bounce',
+        'Dodge Q stun = he is a free kill! Stay away from your wave post-6 so his R cannot bounce to you.',
+        'Use E sideways to dodge W Pillar and Q Sear stun—he has ZERO dashes and melts to E+Q3.',
+        'Use W shield to absorb his E Conflagration poke. Run him down immediately after he misses Q!',
+        'Do NOT stand inside your minion wave post-6—his R Pyroclasm bounces off minions to one-shot you!',
+        'Sustain Lv 1–3 with D-Shield + Second Wind. Freeze Wave 5 and farm his immobile kit on repeat.'],
+      ['Braum','Braum','offmeta','Favored',['tank','antiauto'],'tank','Passive 4-Hit Stun + E Unbreakable Shield',
+        'Free BoRK scaling lane! Dodge Q Winter\'s Bite and snap back with E2 before his 4th Passive stack.',
+        'Use E sideways to dodge Q; snap back before 4 passive stacks so you never get stunned.',
+        'Dash BEHIND his E Unbreakable door with Q3 or R! Rush BoRK + LDR to shred him.',
+        'Do NOT throw Q3 tornado straight into his E shield—it blocks the first projectile completely.',
+        'Zero kill threat without jungler. Farm 10 CS/min to BoRK + LDR and dominate mid-game.'],
+      ['Briar','Briar','top','Skill',['statcheck','burst'],'statcheck_heal','W Frenzy Stat-Check + E Wall Stun',
+        'Stay center lane (off walls!). Kite her W Frenzy with E, sidestep E scream, then murder her on CD.',
+        'Press E backwards/sideways when she W-frenzies at you, kite through minions, then snap back.',
+        'Hold Q3 to dash BEHIND her E Chilling Scream channel (she is unstoppable, so dodge it completely!).',
+        'Do NOT stand near walls where her E scream slams you into a 1.5s stun!',
+        'Respect Lv 2–3 Frenzy burst. Buy Greaves + Executioner\'s/BoRK and freeze center lane.'],
+
+      // --- C (5) ---
+      ['Caitlyn','Caitlyn','offmeta','Hard',['ranged'],'ranged_ad','650 Range Poke + W Traps + E Net',
+        'D-Shield + Second Wind + Fleet! Watch her W traps on your E snapback point, and R after her E Net.',
+        'NEVER let her place a W Yordle Snap Trap on your E return body! Sidestep E Net with E1.',
+        'Use W shield to absorb Headshot autos. Hold R strictly for AFTER she uses E 90 Caliber Net!',
+        'Do NOT walk onto a trap on your E2 snapback—she gets a free Headshot + Q combo!',
+        'Concede Wave 1–3 cleanly. At 1100g Greaves + Vamp, freeze near your tower and delete her with R.'],
+      ['Camille','Camille','top','Skill',['burst'],'statcheck','E Wall Stun + Q2 True Damage + R Lock',
+        'Stay CENTER lane (off walls)! Interrupt her E2 hookshot with Q3, and out-DPS her in extended LT fights.',
+        'Use E sideways to dodge E2 stun. WARNING: Her R traps your E2 snapback until her R ends!',
+        'Buffer Q3 straight at her as she flies in with E2—your knockup cancels her stun! Match Q2 with W.',
+        'Do NOT trade into her Passive physical shield—hit her with W (magic/mixed) or wait 1.5s!',
+        'You beat her in long minion-free fights with Lethal Tempo. Respect her Triforce short-trade spikes.'],
+      ['Cassiopeia','Cassiopeia','top','Hard',['ranged','burst'],'ranged_ap','W Grounding (Blocks Q3/E/R!) + DPS',
+        'Dodge Q poison = she deals 0 damage. Track her mana bar early; bait W Grounding BEFORE all-inning!',
+        'Only E-in after she wastes W Miasma, and turn away immediately if she channels R Petrifying Gaze.',
+        'Wait out W Grounding before pressing Q3 or R. Use W shield to absorb E fang poke.',
+        'Do NOT press E forward while her W Miasma is up—Grounding stops your Q3, R, and E2!',
+        'Give Wave 1–3 prio cleanly. She goes OOM fast if she spams E—punish her below 30% mana.'],
+      ["Cho'Gath",'Chogath','top','Favored',['tank'],'tank','W Silence + Q Knockup + R True Dmg Execute',
+        'Rush Berserker\'s → BoRK! Sidestep Q Rupture with E, never stay below 35% HP post-6, and melt him.',
+        'Use E move speed to effortlessly dodge Q Rupture, then stick to him with Lethal Tempo + BoRK.',
+        'Watch his W Silence—if silenced during E, you can\'t E2 or W until it ends. Buffer Q3/R past Q.',
+        'Do NOT skip BoRK—Cho stacks 5,000+ HP and BoRK turns him into a health potion for you.',
+        'Stack Lethal Tempo on minions, dodge Q, and run him down the entire lane. Freeze post-Vamp.'],
+      ['Corki','Corki','offmeta','Skill',['ranged','burst'],'ranged_ad','True Dmg Passive + E Armor Shred + W Dash',
+        'D-Shield + Second Wind! Bait his W Valkyrie dash (20s CD) with E+Q3, then kill him on the next E.',
+        'Use E sideways to dodge Q Phosphorus Bomb; snap back before his E Gatling Gun shreds your armor.',
+        'Hold R strictly for AFTER he burns W Valkyrie dash! Use W shield to absorb his sheen auto.',
+        'Do NOT stand inside his E Gatling Gun shred for 4 seconds pre-Greaves.',
+        'Concede Lv 1–3 poke. Once you hit 1100g Greaves + Vamp, you out-duel and out-scale him cleanly.'],
+
+      // --- D (4) ---
+      ['Darius','Darius','top','Hard',['statcheck'],'statcheck','Lv 1 Ghost All-In + 5-Stack Hemorrhage',
+        'Respect Lv 1–3 Ghost! Dash INSIDE his Q handle with Q3/E, short E trades, snap back BEFORE 4 stacks!',
+        'NEVER E forward when his E Apprehend is up near his tower. Quick Q3-auto-W-E2 trades before 3 stacks.',
+        'ALWAYS dash INSIDE his Q inner ring with Q3 or R (0 heal, 0 bleed stack!). W blocks his W slow.',
+        'Do NOT fight Darius at Level 1 with Ghost up—concede Wave 1 push and let it bounce!',
+        'Let Wave 1–3 push into your tower! Never let him freeze. At Greaves + BoRK you beat him if you dodge outer Q.'],
+      ['Diana','Diana','offmeta','Skill',['burst'],'burst_ap','Q-E Reset Dash + W Shield + R Pull Burst',
+        'Dodge Q Crescent Strike = she loses her E reset! Respect her Lv 6 R burst and out-DPS her with LT.',
+        'Use E sideways to dodge Q arc; snap back with E2 right as she channels R Moonfall to dodge the blast!',
+        'Match her W shield with your W shield. Save R to counter-engage after she burns E without Q reset.',
+        'Do NOT stand inside her R Moonfall detonation—E2 snapback or Q3 out immediately!',
+        'You win extended Lethal Tempo trades hard once her W shield drops. Rush Greaves → BoRK → Shieldbow.'],
+      ['Dr. Mundo','DrMundo','top','Favored',['tank'],'tank','CC-Immune Passive + Infinite HP Scaling',
+        'Pop his passive canister with Q3, STEP ON IT, then shred his 6,000 HP bar with BoRK + Mortal Reminder!',
+        'Use E to dodge Q cleavers and run him down whenever his passive canister is on cooldown.',
+        'Use Q3 strictly to break his passive canister first—NEVER waste R into his CC-immune passive!',
+        'Do NOT throw R while his Passive CC-immunity canister is up—pop it with Q3 first!',
+        'Stand behind minions vs Q cleavers. Bully him Levels 2–5, rush BoRK, and own the sidelane all game.'],
+      ['Draven','Draven','offmeta','Hard',['ranged','burst'],'ranged_ad','Massive Q Axe Burst + E Stand Aside Interrupt',
+        'D-Shield + Second Wind + Fleet! Aim Q3/R directly at his glowing Axe landing spots!',
+        'NEVER Q3 straight into his E Stand Aside—bait E first, then R directly onto his axe landing circle!',
+        'Use W shield to absorb his Q axe poke. His axe drop markers tell you exactly where to aim R!',
+        'Do NOT ego-trade autos with Draven Lv 1–4—his Q axes deal double your damage early!',
+        'Concede Wave 1–3 cleanly. At 1100g Greaves + Vamp/Steelcaps + Lv 6, one E-R combo deletes him.'],
+
+      // --- E (4) ---
+      ['Ekko','Ekko','offmeta','Skill',['burst'],'burst_ap','3-Hit Passive Speed + W Stun Dome + R Reset',
+        'Sidestep his W Parallel Convergence dome! Bait his R Chronobreak with E, snap back, then kill him.',
+        'NEVER stand inside his W stun dome; use E to chase him after his 3-hit passive speed fades.',
+        'Watch his R hologram trail! Aim Q3/R at his hologram or hold R until AFTER he presses Chronobreak.',
+        'Do NOT dump your entire R burst when his R Chronobreak is up unless you kill him during CC!',
+        'You win extended Lethal Tempo trades hard. Respect his 3-hit burst and out-scale him in sidewaves.'],
+      ['Elise','Elise','offmeta','Skill',['burst'],'burst_ap','E Cocoon Stun + Spider Q Execute + E Rappel',
+        'Stand behind minions vs E Cocoon! Hold R until AFTER she drops down from Spider E Rappel.',
+        'Use E sideways to dodge E Cocoon stun; snap back if she Rappel-dives onto you.',
+        'NEVER waste Q3 or R while her Spider E Rappel is up—she goes untargetable and dodges it completely!',
+        'Do NOT stay below 50% HP under tower—her Spider E Rappel resets turret aggro effortlessly.',
+        'Respect Lv 3–5 burst. She falls off a cliff past 1 item—rush BoRK + Shieldbow and crush her.'],
+      ['Evelynn','Evelynn','offmeta','Favored',['burst'],'burst_ap','W Charm + Stealth + R Execute',
+        'Free lane! Buy Control Wards, respect her W Charm timer, and E2 snapback to cleanse/dodge her Charm!',
+        'Press E2 right as her W Charm finishes filling or sidestep her Q1 spike—she has zero lane waveclear.',
+        'Keep her shoved under tower pre-6 (she cannot farm under turret!). Hold R for after her R blink.',
+        'Do NOT walk into fog without Control Wards post-6 when she hits stealth.',
+        'Dominate Waves 1–6 completely. She cannot lane top against Yone\'s waveclear and E pressure.'],
+      ['Ezreal','Ezreal','offmeta','Favored',['ranged'],'ranged_ad','Q Poke + E Arcane Shift Blink',
+        'Stand behind minions vs Q! Force his E Arcane Shift (26s CD) with Q3, then R onto him for a free kill.',
+        'Use E + Q3 to force his E blink—your E comes back faster, so run him down on the next wave!',
+        'Hold R strictly for AFTER he burns E Arcane Shift! Use W shield to absorb W-Q procs.',
+        'Do NOT stand in open lane eating free Qs—use your melee minions as a shield.',
+        'Sustain early with D-Shield + Second Wind. Freeze Wave 5 and punish his long E cooldown.'],
+
+      // --- F (3) ---
+      ['Fiddlesticks','FiddleSticks','offmeta','Skill',['ranged','burst'],'ranged_ap','Point-Click Q Fear + W Drain + Fog R',
+        'HOLD Q3 or R strictly to CANCEL his W Bountiful Harvest drain! Keep river/tri-bush warded post-6.',
+        'NEVER waste Q3 before he channels W drain—canceling his W puts it on full CD and kills his sustain!',
+        'Cancel W drain with Q3/R every single time! Buy Executioner\'s if he goes tanky drain build.',
+        'Do NOT fight him inside a full minion wave while he channels W drain without interrupting it.',
+        'Ward top brush & river post-6 so he can never fog-R you. Cancel W and shred him with BoRK.'],
+      ['Fiora','Fiora','top','Hard',['statcheck','burst'],'statcheck_heal','W Riposte (Parries Q3/R!) + Vital True Dmg',
+        'NEVER telegraph Q3 into her W Parry! Walk up with E, bait Parry, hug walls vs her R, and buy Anti-Heal.',
+        'Use E to dash SIDEWAYS when she casts W Parry so you dodge her 50% Attack Speed slow debuff!',
+        'Aim Q3 slightly off-angle or hold it until Parry is down. Use W shield right as she Q-lunges a Vital.',
+        'Do NOT throw predictable Q3 straight at her—if she Parries Q3, you get stunned for 2s and die!',
+        'Reset bad front Vitals by walking out of vision. Respect her 1v1 post-2 items; out-teamfight her.'],
+      ['Fizz','Fizz','offmeta','Skill',['burst'],'burst_ap','E Playful Trickster Dodge + R Shark Burst',
+        'HOLD Q3 and R until AFTER he lands from E Playful/Trickster! You crush him in extended LT fights.',
+        'Use E sideways to dodge his R Shark! If Shark hits you, time E2/W shield to absorb the detonation.',
+        'NEVER throw Q3 or R while his E pole-hop is up—wait for him to land, then melt him!',
+        'Do NOT trade into his W-Q-E burst and walk away—chase him down once his E is on cooldown!',
+        'Abuse him Lv 1–2 before he has E+W. Rush BoRK + Shieldbow (or Wit\'s End) and dominate sidewaves.'],
+
+      // --- G (7) ---
+      ['Galio','Galio','offmeta','Favored',['tank','burst'],'tank','W Taunt + Magic Shield + Global R',
+        'Free BoRK lane! His W passive shield only blocks MAGIC damage—your physical BoRK/Crit shreds him!',
+        'Use E sideways to dodge E Justice Punch; snap back before his W Taunt finishes charging.',
+        'Cancel his R Hero\'s Entrance channel with Q3 or R! Rush Greaves → BoRK and melt him.',
+        'Do NOT stand in front of his E Justice Punch wind-up—sidestep it cleanly.',
+        'Shove him in post-Greaves so he can\'t roam with R. You hard-counter him in sidelanes.'],
+      ['Gangplank','Gangplank','top','Skill',['ranged'],'ranged_ad','Q Grasp Poke + Barrel Slows + W Cleanse',
+        'D-Shield + Second Wind + W blocks his Q poke. Snipe his barrels with Q/auto, then run him down with E!',
+        'E-in right AFTER you win a barrel timing battle—he has no escape once his barrel slow is denied.',
+        'Use W shield on cooldown to absorb Q poke. His W Oranges cleanse Q3/R knockup, so chase with E!',
+        'Do NOT stand still eating free Qs without using W shield to absorb them.',
+        'Survive Lv 1–4 cleanly. At 1100g Greaves + Vamp you out-sustain his mana bar and threaten lethal.'],
+      ['Garen','Garen','top','Skill',['statcheck'],'statcheck','Q Silence + E Spin Burst + R True Dmg Execute',
+        'Space his Q run-up with max-range Q/W! Keep his passive broken with Q, and let Shieldbow/W block R!',
+        'Press E backwards/sideways when he Q-runs at you—NEVER let him silence you during E!',
+        'ALWAYS press W right as he runs in with Q (shield absorbs Q + early E!). Hold Q3 to kite E.',
+        'Do NOT trade into his W Courage (30% DR + shield)—wait it out or poke with max-range Q.',
+        'Poke him every 7s to stop Perseverance regen. Respect Stridebreaker + Ignite Lv 6–11; out-scale at 2 items.'],
+      ['Gnar','Gnar','top','Favored',['ranged'],'ranged_ad','Mini Gnar Kite + Mega Gnar R Wall Stun',
+        'Bait his E hop with Q3, then murder him on the next E! Abuse the 15s Tired window after Mega Gnar.',
+        'E + Q3 forces his E hop (22s CD). Your E comes back faster—all-in him while his hop is down!',
+        'Use W to absorb his Q boomerang/autos. Save R to punish him right after Mega Gnar expires.',
+        'Do NOT stand near walls when his Rage bar is at 85%+ (Mega Gnar R stun).',
+        'Concede Wave 1–2 cleanly. Once you hit Berserker\'s Greaves, Gnar cannot kite your E + Q3 gapclose.'],
+      ['Gragas','Gragas','top','Skill',['ranged','burst'],'ranged_ap','E Body Slam Interrupt + Phase Rush Kite',
+        'His E cancels your Q3! Don\'t ego-chase Phase Rush Gragas—farm to BoRK + Shieldbow and out-scale him!',
+        'E-in ONLY after he wastes E Body Slam on the wave, OR use E2 to dodge his R explosive cask.',
+        'Never throw raw Q3 head-on while his E is up. Use W shield to absorb his W empowered auto.',
+        'Do NOT Q3 straight into Gragas—his E Body Slam has higher hitbox priority and cancels Q3!',
+        'Pure farm & scaling lane. Sustain Q poke with Vamp + Second Wind and dominate 2-item fights.'],
+      ['Graves','Graves','offmeta','Skill',['ranged','armor'],'ranged_ad','E True Grit Armor Stack + W Smokescreen',
+        'Stand behind minions to block his buckshot autos! Bait his W Smokescreen, then run him down with E.',
+        'Use E to dash OUT of his W Smokescreen blind immediately—never fight inside his smoke!',
+        'Track his 2-ammo reload! Engage with Q3/R the exact moment he reloads or wastes E dash.',
+        'Do NOT fight him near walls (his Q End of the Line bounces back instantly for massive burst!).',
+        'Concede Lv 1–3 push. Buy Greaves → BoRK → LDR (if he stacks E Armor) and out-teamfight him.'],
+      ['Gwen','Gwen','top','Skill',['statcheck'],'statcheck','Center Q4 True Dmg + W Untargetable',
+        'Sidestep her center Q4 True Damage with E! Fight inside her W ring (or kite it out) and dodge R3.',
+        'Use E sideways the exact moment she casts Q4 snips—dodging center Q cuts 60% of her damage!',
+        'Walk INSIDE her W mist before casting Q3 or R. Use W shield to absorb her E-auto trades.',
+        'Do NOT throw R from outside her W Hallowed Mist—she is untargetable from outside the ring!',
+        'You beat her hard Levels 1–5 with LT. Respect her 2-item Nashor\'s spike; dodge Q4 + R3 to win.'],
+
+      // --- H (3) ---
+      ['Hecarim','Hecarim','offmeta','Skill',['statcheck'],'statcheck','Q Stack DPS + E Knockback + R Fear',
+        'Respect his 3-stack Q Rampage DPS! Space him with max-range Q/W and sidestep his R Fear.',
+        'Use E sideways to dodge his R Onslaught of Shadows fear, then shred him with Lethal Tempo + BoRK.',
+        'Buffer Q3 into his E charge to trade knockups! Use W shield right as he impacts with E.',
+        'Do NOT let him stack 3 Qs on minions and run you down Lv 1–3 with Ghost/Ignite.',
+        'Freeze center lane—Hecarim top runs OOM fast if he spams Q/W. Out-scale him at BoRK + Shieldbow.'],
+      ['Heimerdinger','Heimerdinger','top','Hard',['ranged'],'ranged_ap','3-Turret Perma-Shove + E Grenade Stun',
+        'Clear turrets with max-range Q + W! Sustain with Fleet + D-Shield + Vamp, and NEVER eat E grenade.',
+        'Use E strictly to dodge his E stun grenade OR quickly clear a turret and snap back safely.',
+        'W cleave hits multiple turrets AND gives you a shield! Hold R for when he misses E grenade.',
+        'Do NOT all-in him inside 3 turrets while his E grenade stun is up—he easily 1v2s!',
+        'Accept being pushed in early. Farm calmly under tower to Vamp + Greaves; at BoRK you delete his turrets.'],
+      ['Hwei','Hwei','offmeta','Skill',['ranged'],'ranged_ap','EQ Fear Interrupt + Long-Range QE Waveclear',
+        'Dodge EQ Fear = he is a free kill! Sustain his poke with D-Shield + Second Wind, then run him down.',
+        'Use E sideways to dodge his EQ Fear (it cancels Q3!) and EW root, then stick to his zero-dash kit.',
+        'NEVER throw raw Q3 straight at him while his E (purple) spellbook is up—bait EQ Fear first!',
+        'Do NOT stand inside his QE lava trail on the wave.',
+        'Concede Lv 1–3 push. At 1100g Greaves + Vamp, freeze Wave 5 and farm his immobile kit on repeat.'],
+
+      // --- I (3) ---
+      ['Illaoi','Illaoi','top','Favored',['statcheck'],'statcheck_heal','E Spirit Pull + R Tentacle Slam',
+        'Dodge E = she is a minion! Press E forward to bait her R, then INSTANTLY snap back (E2) out of her ult!',
+        'HUGE COUNTER: E forward → force her R → immediately E2 snapback out! Wait 8s, then kill her for free.',
+        'Keep minions between you and her E. Use Q3 to dodge Q/E or dash away from R tentacles.',
+        'Do NOT fight inside her R Leap of Faith—press E2 or Q3 out immediately and wait 8 seconds!',
+        'Clear tentacles whenever safe. Rush 1100g Greaves to dodge E effortlessly. You out-teamfight her 10x.'],
+      ['Irelia','Irelia','top','Hard',['burst','statcheck'],'burst','4-Stack Passive + BoRK Spike + E Stun',
+        'Respect 4-stack Passive! Dodge her E stun with E/Q3, and NEVER fight her on her BoRK spike before yours.',
+        'Use E strictly to sidestep her E stun blades! WARNING: She can Q-dash to your E snapback point.',
+        'Hold W shield for her Q-in burst. Buffer R to dodge/counter her R Vanguard\'s Edge.',
+        'Do NOT fight Irelia when she has 4 Passive stacks inside a low-HP minion wave!',
+        'Zone her off the first 3 melee minions Lv 1 (0 stacks!). Freeze near your tower and out-teamfight her.'],
+      ['Ivern','Ivern','offmeta','Favored',['ranged'],'enchanter','Q Root + E Shield Slow + Daisy Knockup',
+        'Free BoRK scaling lane! Dodge Q Rootcaller, burst through his E shield, and kill Daisy or ignore her.',
+        'Use E sideways to dodge Q root; snap back with E2 if Daisy tries to stack her 3rd-hit knockup.',
+        'Use W shield to absorb his E detonation. Rush Greaves → BoRK and farm 10 CS/min.',
+        'Do NOT dive him under tower with Daisy + E shield up.',
+        'Free scaling lane. Shove him in, take plates, and 1v9 mid-game teamfights.'],
+
+      // --- J (6) ---
+      ['Janna','Janna','offmeta','Skill',['ranged'],'enchanter','Q Tornado Interrupt + R Monsoon Knockback',
+        'Frustrating disengage lane—don\'t ego-dive! Farm 10 CS/min to BoRK + IE and flank her team with R.',
+        'Bait her Q tornado with E sideways; hold R until AFTER she blows R Monsoon knockback!',
+        'Use W shield to absorb W Zephyr poke. Never Q3 straight into a charged Q tornado.',
+        'Do NOT tilt-chase Janna top down the lane—just take her turret plates and out-scale!',
+        'Free farm lane. Sustain W poke with D-Shield + Second Wind and devour plates whenever she roams.'],
+      ['Jarvan IV','JarvanIV','offmeta','Skill',['burst','statcheck'],'statcheck','E-Q Knockup + W Shield + R Cataclysm',
+        'Sidestep his E-Q flag-drag with E! You can dash right OUT of his R Cataclysm wall with E2, Q3, or R!',
+        'Use E sideways to dodge E-Q knockup; E2 snapback pulls you cleanly OUT of his R arena!',
+        'Q3 and R both jump straight out of Jarvan R! Punish him hard whenever his E-Q is on cooldown.',
+        'Do NOT eat his Lv 2 E-Q + Passive auto burst without Bone Plating up.',
+        'Respect Lv 2–3 all-in. At Greaves + BoRK you shred him in extended Lethal Tempo fights.'],
+      ['Jax','Jax','top','Hard',['burst','antiauto'],'burst','E Counter Strike (Blocks Q & Autos!) + Jump',
+        'NEVER trade into his E spin! Space his E with your E/Q3, then punish his 14s E cooldown hard!',
+        'The moment Jax presses E, press E BACKWARDS to kite out of stun radius, or time E2 to dodge stun!',
+        'Your W cleave STILL hits through Jax E and gives you a shield! Save Q3 to dash away from E stun.',
+        'Do NOT auto or Q him while his E Counter Strike is spinning—it blocks Q AND amps his stun damage!',
+        'Let him push early if needed. Never let him freeze. You out-teamfight him massively with fog R angles.'],
+      ['Jayce','Jayce','top','Skill',['ranged','burst'],'ranged_ad','Ranged Poke + Hammer E Knockback',
+        'D-Shield + Second Wind survives Lv 1–3. At 1100g Greaves, E + Q3 onto him when he swaps to Cannon!',
+        'Engage right after he swaps to Cannon form (6s CD before he can Hammer-E knock you back!).',
+        'Use W shield to absorb his Shock Blast (EQ) poke. Buffer R right after his Hammer E knockback.',
+        'Do NOT eat free ranged autos Level 1–3 for caster minions.',
+        'Concede Wave 1–3 cleanly. Once you hit Greaves + Vamp, you out-sustain his mana and kill him on E.'],
+      ['Jhin','Jhin','offmeta','Favored',['ranged'],'ranged_ad','4th-Shot Execute + W Root + Zero Dashes',
+        'D-Shield + Second Wind! Respect his 4th shot, dodge W root sideways, and one-shot him during reload!',
+        'Engage with E + Q3 the exact second he fires his 4th shot (2.5s reload window = free kill!).',
+        'Use W shield to absorb 4th-shot poke. Watch his E traps on your E snapback point.',
+        'Do NOT walk at him at 30% HP when his 4th shot is chambered.',
+        'Concede Wave 1–2. At 1100g Greaves + Vamp, freeze Wave 5 and farm his immobile kit on repeat.'],
+      ['Jinx','Jinx','offmeta','Favored',['ranged'],'ranged_ad','Rocket Poke + E Chompers Trap + Zero Dashes',
+        'D-Shield + Second Wind! Watch her E Chompers on your E snapback, and one-shot her zero-dash kit!',
+        'Use E + Q3 to gapclose—if she drops E Chompers at her feet, R right over them!',
+        'Use W shield to absorb Fishbones rocket poke. She has zero escapes once you hit Greaves.',
+        'Do NOT walk straight into her E Chompers root.',
+        'Concede Lv 1–2 push. Freeze Wave 5 and run her down every single time she steps up for CS.'],
+
+      // --- K (14) ---
+      ["K'Sante",'KSante','top','Skill',['tank','burst'],'tank','W Unstoppable + R Kidnap Over Walls',
+        'Stay off walls post-6! Rush BoRK + LDR, dodge Q3 with E, and never Q3/R into his W Unstoppable.',
+        'Use E sideways to dodge Q3 knockup and W dash. Never let him line you up against a wall.',
+        'Hold Q3/R until after his W Path Maker ends (CC-immune during W). Abuse W %HP magic damage!',
+        'Do NOT stand near your own turret walls post-6 (he kidnaps you through the wall with R!).',
+        'Farm calmly to BoRK. Once you have BoRK + LDR, you shred tank form and burst squishy All Out form.'],
+      ["Kai'Sa",'Kaisa','offmeta','Favored',['ranged'],'ranged_ad','Isolated Q Burst + W Poke + E Stealth',
+        'Stand IN your minion wave so her Q Icathian Rain splits! Buy Sweeper/Oracle if she evolves E stealth.',
+        'Use E sideways to dodge W Void Seeker; stick to her with Q3/R once her E speed/stealth ends.',
+        'Use W shield to absorb Q burst. In a long top lane, she cannot kite your E + BoRK slow.',
+        'Do NOT fight her isolated outside your minion wave—her Q deals massive single-target burst!',
+        'Sustain Lv 1–3 with D-Shield + Second Wind. At 1100g Greaves + Vamp you run her down cleanly.'],
+      ['Kalista','Kalista','offmeta','Hard',['ranged'],'ranged_ad','Passive Hop Kite + E Rend Execute',
+        'D-Shield + Second Wind + Fleet! She bullies Lv 1–5 hard—don\'t die early, then burst her at Greaves + 6!',
+        'Wait for her to hop forward for a minion, then E + Q3—BoRK slow ruins her Passive hop speed!',
+        'BoRK 3-hit slow cripples Kalista\'s attack speed/hopping! Buffer R when she commits to a hop.',
+        'Do NOT take long Lv 1–4 trades where she stacks 10+ Rend spears in you!',
+        'Concede Wave 1–4 gracefully. She falls off hard vs Yone at BoRK + Shieldbow + 5v5s.'],
+      ['Karma','Karma','top','Skill',['ranged'],'ranged_ap','RQ Poke + W Tether Root + E Speed Kite',
+        'Stand beside the wave vs RQ! Sustain with Fleet + D-Shield + Second Wind, and break her W tether with E2!',
+        'If she W-tethers you, snap back with E2 to instantly break the tether before the root lands!',
+        'Use W shield to absorb RQ poke. Rush Greaves → BoRK so you out-sustain her mana and run her down.',
+        'Do NOT stand inside your caster minions where her RQ hits both you and the wave.',
+        'Concede Lv 1–4 prio cleanly. At BoRK + Shieldbow she cannot match your sidelane push.'],
+      ['Karthus','Karthus','offmeta','Favored',['ranged'],'ranged_ap','Isolated Q Skittles + W Wall Slow + Global R',
+        'Stand IN minions so Q is never isolated! Dodge Q with E speed and murder his zero-dash kit!',
+        'Use E move speed to dance around Q Lay Waste; snap back if he dies so you don\'t eat Passive Qs!',
+        'Use W shield to absorb his R Requiem if low! Rush Greaves → BoRK/Yun Tal and farm him.',
+        'Do NOT stand on top of his dead body during his 7-second Passive!',
+        'Punish him from Level 2 onward. Karthus top cannot survive Yone\'s E + Q3 in a long lane.'],
+      ['Kassadin','Kassadin','offmeta','Favored',['burst'],'statcheck','Lv 6 R Riftwalk + Anti-Magic Q Shield',
+        'BULLY him Levels 1–5! His Q shield only blocks MAGIC damage—your physical Q/autos shred him!',
+        'Zone him off XP pre-6; post-6 hold Q3/R until right AFTER he uses R Riftwalk!',
+        'Freeze Wave 5 and starve him completely! Rush Greaves → BoRK and end before he hits Lv 16.',
+        'Do NOT let him free-farm under tower to Level 16—freeze and call jungler to dive!',
+        'Massive Yone advantage pre-11. Snowball top lane and close the game before he scales.'],
+      ['Katarina','Katarina','offmeta','Favored',['burst'],'burst_ap','Dagger Reset Shunpo + R Death Lotus',
+        'NEVER stand on her dropped Q/W daggers! Cancel her R Death Lotus instantly with Q3 or R!',
+        'Use E sideways off her dagger circles; you win every extended Lethal Tempo trade hard.',
+        'HOLD Q3 or R strictly to CANCEL her R Death Lotus channel the instant she spins!',
+        'Do NOT walk onto her ground daggers—stepping 200 units away cuts 70% of her damage.',
+        'Bully her Levels 1–5 cleanly. She cannot match Yone in a long top lane.'],
+      ['Kayle','Kayle','top','Favored',['ranged'],'statcheck','Lv 1 LT Cheese + Lv 6 Ranged + Lv 16 Scale',
+        'Respect Lv 1! From Lv 2 onward, FREEZE on her and run her down with E + Q3 every CD. Bait R, snap back!',
+        'E + Q3 forces her R Invulnerability (160s CD!). Snap back with E2, wait 15s, then kill her for free.',
+        'Hold R until AFTER her R Invulnerability ends, OR use R to force her R while keeping E2 safe.',
+        'Do NOT ego-fight her at Level 1 with 5 Passive stacks—respect Lv 1, then crush her Lv 2–15!',
+        'Slow push Wave 1–3 → Crash → FREEZE Wave 5! Starve her off XP and close before Lv 16.'],
+      ['Kayn','Kayn','offmeta','Skill',['statcheck','burst'],'statcheck','Q Dash + W Knockup (Red) + R Untargetable',
+        'Punish weak base Kayn Levels 1–6! Sidestep W knockup with E, and save W shield for his R exit.',
+        'Use E sideways to dodge W Blade\'s Reach; WARNING: He can R-ride your E2 snapback if inside you!',
+        'Wait out his R Umbral Trespass before committing Q3/R. Buy Mortal Reminder vs Red Kayn (Rhaast)!',
+        'Do NOT feed him free Form orbs in pointless early trades—make every trade lethal!',
+        'You beat base Kayn hard early. Against Red Kayn buy BoRK + Mortal Reminder; vs Blue buy Shieldbow.'],
+      ['Kennen','Kennen','top','Skill',['ranged','burst'],'ranged_ap','Ranged Magic Poke + Passive Stun + Teamfight R',
+        'D-Shield + Second Wind + Fleet ignores his poke. Engage right after he wastes E Lightning Rush!',
+        'Force his E escape with Q3, OR use E2 snapback to cleanly escape his R Slicing Maelstrom!',
+        'Keep minions between you and Q. Use W shield to absorb his Empowered W shuriken auto.',
+        'Do NOT stand in open lane without minions blocking his Q shuriken.',
+        'Farm calmly to 1100g Greaves + Vamp. Once BoRK is done, you 100-0 him whenever his E is down.'],
+      ["Kha'Zix",'Khazix','offmeta','Skill',['burst'],'burst','Isolated Q Nuke + R Stealth Resets',
+        'STAND IN YOUR MINIONS so you are NEVER Isolated! Buy Oracle Lens at Lv 6 for his R stealth.',
+        'Fight strictly inside allied minions; pop Sweeper and W cleave when he stealths with R.',
+        'Match his E leap with W shield. Without Isolation bonus, Kha\'Zix deals half damage and loses hard.',
+        'Do NOT walk into river or jungle alone without minions—Isolated Q one-shots you!',
+        'Stay glued to your wave. Rush Greaves → BoRK → Shieldbow and crush him in 5v5s.'],
+      ['Kindred','Kindred','offmeta','Skill',['ranged'],'ranged_ad','Q Hop Kite + E 3-Hit Execute + R Immortality',
+        'D-Shield + Second Wind! Hold Q3/R inside her R Lamb\'s Respite to knock her OUT or kill her as it ends!',
+        'Use E to match her Q hops; when she presses R, charge Q3 and time W/Q3 for the exact moment R ends!',
+        'Save R to knock her out of her R circle or burst her at 0.1s remaining on Lamb\'s Respite.',
+        'Do NOT burn your entire burst while she is already at 10% HP inside her R circle!',
+        'Concede Wave 1–2. At Greaves + BoRK you out-duel her easily once you play around her R timer.'],
+      ['Kled','Kled','top','Hard',['statcheck'],'statcheck','Lv 2–3 All-In + W 4-Hit Flurry + Remount Bait',
+        'Dodge Q rope with E! Trade ONLY when his W is on CD, and save Q3+R to execute him BEFORE he remounts!',
+        'Use E sideways to dodge/break his Q Beartrap rope tether! Never let Q2 pull you.',
+        'Use W shield to absorb W flurry if caught. Save Q3 + R burst when he dismounts so he cannot remount.',
+        'Do NOT trade into his W Violent Tendencies (glowing axe)—wait for him to waste it on a minion!',
+        'Concede Lv 1–3 prio cleanly. You out-scale Kled massively at 2 items—don\'t give him early kills.'],
+      ["Kog'Maw",'KogMaw','offmeta','Favored',['ranged'],'ranged_ad','W %HP Range Shred + Passive Explosion',
+        'D-Shield + Second Wind! Wait for his W Bio-Arcane Barrage to expire (8s), then one-shot his zero-dash kit!',
+        'Engage with E + Q3 the moment his W range buff ends—he has ZERO mobility and dies instantly!',
+        'Snap back with E2 right as he dies so you never take his Passive Icathian Surprise True Damage!',
+        'Do NOT stand and trade autos while his W Bio-Arcane Barrage is active pre-Greaves.',
+        'Give Lv 1–2 prio. Freeze Wave 5 and farm his immobile kit on repeat from 1100g Greaves onward.'],
+
+      // --- L (9) ---
+      ['LeBlanc','Leblanc','offmeta','Skill',['ranged','burst'],'burst_ap','W Dash Burst + E Chain Root + Passive Clone',
+        'D-Shield + Second Wind! Track her W return pad, dodge E chain with E, and rush Shieldbow/Wit\'s.',
+        'Use E sideways to dodge E Ethereal Chains! Aim Q3/R at her W return pad if she telegraphs snapback.',
+        'Use W shield right as she W-dashes onto you. Keep her shoved—LeBlanc has awful waveclear!',
+        'Do NOT eat free W-Q-E combos when Bone Plating/Second Wind is down.',
+        'Shove her under turret post-Greaves so she has to waste W on minions. Out-scale her hard in 5v5s.'],
+      ['Lee Sin','LeeSin','offmeta','Skill',['burst','statcheck'],'burst','Q Sonic Wave + W Sustain + R Kick',
+        'Stand behind minions vs Q1! If he misses Q, he loses 50% of his damage—punish him with LT!',
+        'Use E sideways to dodge Q1; never E forward near his tower post-6 (he will W-R kick you under turret!).',
+        'Use W shield right as he Q2-flies onto you. Rush Greaves → BoRK and out-scale him massively.',
+        'Do NOT stand in open lane eating Q1—keep melee minions between you and Lee Sin!',
+        'Respect Lv 1–6 early burst. Lee Sin top falls off a cliff past 2 items compared to Yone.'],
+      ['Leona','Leona','offmeta','Favored',['tank','burst'],'tank','E Zenith Blade + Q Stun + W Resistances',
+        'Free BoRK scaling lane! Dodge E Zenith Blade with E, wait out her W resistances, and melt her.',
+        'Use E sideways to dodge E Zenith Blade and R Solar Flare center stun.',
+        'Hold Q3/R until her W Eclipse armor buff drops. Rush Greaves → BoRK → LDR.',
+        'Do NOT dive her under tower—her Q-E-R chain-CC holds you under turret for 4 seconds!',
+        'Zero solo kill threat. Farm 10 CS/min to BoRK + LDR and dominate mid-game teamfights.'],
+      ['Lillia','Lillia','top','Skill',['ranged'],'ranged_ap','Mach-5 Kite + Outer Q True Dmg + R Sleep',
+        'HUGE COUNTER: Your E2 snapback CLEANSES her R Sleep if timed right! Dash inside her Q handle & burst.',
+        'Press E2 right as her R Sleep drowsy timer finishes—Yone E2 is unstoppable and cleanses Lillia R!',
+        'Dash INSIDE her Q inner ring with Q3/R so you avoid outer True Damage. BoRK slow ruins her kiting!',
+        'Do NOT chase Lillia at 4 Prance stacks—wait for her stacks to drop!',
+        'Survive Lv 1–4 burn with D-Shield + Second Wind. Once you buy BoRK, your slow + E deletes her.'],
+      ['Lissandra','Lissandra','offmeta','Hard',['ranged','burst'],'burst_ap','W Ring Root + Point-Click R Self/Enemy Stun',
+        'D-Shield + Second Wind! Bait her W root and R Frozen Tomb—buy QSS or Wit\'s End if she camps you!',
+        'NEVER E under her turret—she W-roots + R-stuns you under tower! Wait for her R before committing.',
+        'Use W shield to absorb Q ice shards. Note: Stand BESIDE minions (her Q shatters THROUGH minions!).',
+        'Do NOT stand directly behind minions—her Q extends range when it hits a minion!',
+        'Pure anti-melee lane. Farm calmly to BoRK + Shieldbow + QSS/Wit\'s and enter teamfights 2s late.'],
+      ['Locke','Locke','offmeta','Skill',['burst'],'burst_ap','Passive Silver Stake + W Grey-Health Heal + R Purgatory',
+        'Respect his W Soul Ignition grey-health heal! Dodge Q2/Q3 Ritual Nails, and E2/R OUT of R Purgatory!',
+        'Don\'t dump full combo into his W heal window—short E-Q3-W trades, then E2 snapback out of R Purgatory!',
+        'Sidestep Q2/Q3 Ritual Nails to avoid the 60% slow! Hold R to escape Purgatory or burst after W ends.',
+        'Do NOT stay inside his R Purgatory totem zone below execute threshold—E2 snapback or Q3 out immediately!',
+        'Punish his W cooldown (16s+) with Lethal Tempo. Rush Greaves → BoRK → Shieldbow (Lifeline blocks R execute!).',
+        { proNotes: 'Locke (Patch 26.23 Ashen Exorcist melee AP assassin) thrives on baiting all-ins with W Soul Ignition (storing grey health and healing back damage taken) and executing with R Purgatory (99% decaying slow + execute threshold). On Yone Top, NEVER dump your full combo while his W is active—take a quick E-Q3-W trade and snap back. Sidestep Q2/Q3 Ritual Nails to avoid the 60% slow, and always keep E2 or Q3/R ready to exit his Purgatory totem zone before execute range. Immortal Shieldbow is huge here to deny his execute.' }],
+      ['Lucian','Lucian','offmeta','Hard',['ranged','burst'],'ranged_ad','Lv 1–3 Double-Shot Burst + E Dash Kite',
+        'D-Shield + Second Wind + Fleet! Survive Lv 1–3 burst, then run him down at 1100g Greaves when E is down!',
+        'Wait for him to use E Relentless Pursuit forward, then E + Q3—he has no escape for 14 seconds!',
+        'Use W shield to absorb his Q-AA burst. Sidestep his R The Culling with E/Q3.',
+        'Do NOT ego-trade at Level 2—Lucian\'s E-AA-Q-AA PtA combo takes 60% of your HP!',
+        'Concede Wave 1–3 cleanly. Freeze Wave 5 and delete him at Berserker\'s + Vamp + Lv 6.'],
+      ['Lulu','Lulu','offmeta','Hard',['ranged'],'enchanter','W Polymorph (Cancels All-In!) + R Wild Growth',
+        'Frustrating anti-assassin lane—NEVER dive into W Polymorph! Farm 10 CS/min to BoRK + IE and win 5v5s.',
+        'Bait her W Polymorph (17s CD) with E + Q3, snap back, then kill her on the next E while W is down!',
+        'Use W shield to absorb E-Q Glitterlance poke. Buy Shieldbow/Wit\'s if she builds on-hit.',
+        'Do NOT burn R into her W Polymorph + R Wild Growth under turret!',
+        'Sustain with D-Shield + Second Wind + Vamp. Out-farm her top and flank her carries in mid-game.'],
+      ['Lux','Lux','offmeta','Favored',['ranged','burst'],'ranged_ap','Q Light Binding + E Slow + R Laser',
+        'Dodge Q Light Binding = free kill! She has ZERO dashes—run her down the long top lane every E!',
+        'Use E sideways to dodge Q Binding; once Q misses (11s CD), E + Q3 + R kills her from full HP!',
+        'Use W shield to absorb E Lucent Singularity poke. Keep minions between you and Q.',
+        'Do NOT walk in a straight line at her while Q Light Binding is up.',
+        'Concede Wave 1–2 poke. Freeze Wave 5 and farm her immobile kit on repeat.'],
+
+      // --- M (9) ---
+      ['Malphite','Malphite','top','Hard',['antiauto','tank'],'antiauto','E 50% AS Slow + 500 Armor Stack + R Burst',
+        'D-Shield + Second Wind + W ignores Q poke! Stop forcing trades once he buys Armor—farm to BoRK + LDR!',
+        'Use E to dodge his R Unstoppable Force OR poke him with W %HP magic damage when passive shield is down.',
+        'ALWAYS use W shield when he presses Q Comet (absorbs 100% of poke!). Abuse 50% magic Passive + W.',
+        'Do NOT force short auto trades after Warden\'s/Steelcaps—his E slows your AS by 50% and kills Q CD!',
+        'Push him under tower early (Malphite goes OOM fast!). Once he stacks Armor, farm camps to BoRK + LDR.'],
+      ['Malzahar','Malzahar','top','Skill',['ranged','burst'],'ranged_ap','Passive Spellshield + E-W Shove + R Suppress',
+        'Pop his Passive shield with W cleave FIRST! Clear voidlings immediately, and buy QSS if he camps you.',
+        'NEVER R into his Passive Spellshield—pop it with max-range W or Q1 first, then E + R!',
+        'Your W cleave kills all his Voidlings AND pops his Passive shield in one swing! Buy QSS mid-game.',
+        'Do NOT stand near dying minions with E Malefic Visions (it bounces onto you!).',
+        'Rush Greaves + Vamp Scepter. Shove him in cleanly and punish him whenever his R is down.'],
+      ['Maokai','Maokai','top','Favored',['tank','burst'],'tank','Point-Click W Root + Infinite Passive Sustain',
+        'Free BoRK scaling lane! Stay off bushes, rush Greaves → BoRK, and shred him nonstop.',
+        'Use E to run him down after he wastes Q knockback. Careful: he can W-follow your E2 snapback!',
+        'Use W shield on cooldown for % max-HP magic poke. Save R to follow after his W untargetability.',
+        'Do NOT stand near bushes (saplings) or let him W-Q you under his turret.',
+        'Free farm lane. Stack Lethal Tempo on waves, buy BoRK, and own the sidelane all game.'],
+      ['Master Yi','MasterYi','offmeta','Skill',['statcheck'],'burst','Q Alpha Strike Dodge + W Meditate DR + R Speed',
+        'HOLD Q3 and R until AFTER he exits Q Alpha Strike! Cancel his W Meditate with Q3/R.',
+        'NEVER throw Q3 or R while his Q Alpha Strike is up—he dodges it completely! Wait for Q exit.',
+        'Cancel his W Meditate heal/DR with Q3! Take Exhaust or Shieldbow + Death\'s Dance to survive R.',
+        'Do NOT ego-duel him at 3 items in a sidelane without Exhaust/Death\'s Dance—win 5v5s!',
+        'Bully him pre-6 cleanly. In teamfights, wait for his Q exit, then E-R him into instant death.'],
+      ['Mel','Mel','offmeta','Skill',['ranged'],'ranged_ap','Artillery Poke + W Projectile Reflect + R Execute',
+        'CRITICAL: Mel\'s W reflects your Q3 whirlwind back to knock YOU up! Bait W first, or engage with E + R!',
+        'Use E sideways to dodge E root ball. Engage with E + R (unreflectable!) and run her zero-dash kit down!',
+        'NEVER fire Q3 tornado into her W Rebuttal—wait 1s for W to drop, OR lead with R (cannot be reflected!).',
+        'Do NOT throw Q3 whirlwind while her W Rebuttal is up—she reflects it and knocks you up!',
+        'Sustain Lv 1–3 with D-Shield + Second Wind + Fleet. Freeze Wave 5—zero dashes means free kills.',
+        { proNotes: 'Mel (Patch 26.23 artillery mage) has one crucial interaction against Yone: Yone\'s Q3 whirlwind IS a projectile, meaning Mel\'s W Rebuttal reflects it right back to knock you up! Always bait her W before throwing Q3, or bypass it completely by engaging with E + R (Fate Sealed is a blink/AoE, completely unreflectable). Sustain her early Q poke with Fleet + D-Shield + Second Wind, freeze Wave 5, and punish her complete lack of mobility.' }],
+      ['Milio','Milio','offmeta','Favored',['ranged'],'enchanter','Q Kickback Interrupt + W Range + R Cleanse',
+        'Free 10 CS/min lane! Sidestep his Q Ultra Mega Fire Kick with E, then run him down cleanly.',
+        'Use E sideways to dodge Q kickback (it interrupts Q3!). Once Q misses, he has zero self-peel.',
+        'Use W shield to absorb his Passive burn autos. Rush Greaves → BoRK and devour turret plates.',
+        'Do NOT Q3 straight into his Q kickback—angle Q3 or wait for Q cooldown.',
+        'Free scaling lane. Shove him in, farm 10 CS/min, and dominate mid-game teamfights.'],
+      ['Miss Fortune','MissFortune','offmeta','Favored',['ranged'],'ranged_ad','Q Minion-Bounce Crit + W Speed + R Bullet Time',
+        'NEVER stand behind a low-HP minion (Q bounce crit!). Cancel her R Bullet Time instantly with Q3/R!',
+        'Use E sideways off minion lines; once you hit 1100g Greaves, she has zero dashes and dies on E+R!',
+        'HOLD Q3 or R to immediately cancel her R Bullet Time! Use W shield to absorb E Make It Rain.',
+        'Do NOT stand directly behind a dying caster minion—her Q bounce takes 40% of your HP!',
+        'Concede Wave 1–2. Freeze Wave 5 and farm her immobile kit on repeat.'],
+      ['Mordekaiser','Mordekaiser','top','Skill',['statcheck'],'statcheck','Isolated Q Burst + Passive Aura + R Death Realm',
+        'Stand IN minions vs Q! Dodge E pull with E, and time E2 snapback to CANCEL his R Death Realm!',
+        'CHALLENGER TRICK: Press E2 right as Morde points his mace for R—your unstoppable snapback CANCELS R!',
+        'Wait out his W shield before committing R. Use W shield to absorb his Q bonk.',
+        'Do NOT eat isolated Q bonks outside your minion wave!',
+        'You beat him hard Levels 1–5 if you dodge Q/E. At BoRK + Shieldbow (or Wit\'s End) you shred him.'],
+      ['Morgana','Morgana','offmeta','Skill',['ranged','burst'],'ranged_ap','Q 3-Second Root + E Black Shield (Blocks Q3/R CC!)',
+        'Dodge Q Dark Binding = free lane! Break her E Black Shield with W magic damage before committing R.',
+        'Use E sideways to dodge Q Binding; snap back with E2 to instantly break her R Soul Shackles tether!',
+        'Your W deals MAGIC damage to crack her E Black Shield! E2 snapback cleanly escapes her R stun.',
+        'Do NOT stand in her W Tormented Shadow pool for free.',
+        'Sustain W poke with Vamp Scepter + Second Wind. She has zero mobility—punish every missed Q.'],
+
+      // --- N (9) ---
+      ['Naafiri','Naafiri','top','Favored',['burst'],'burst','Q2 Bleed Burst + W Packmate Dash + Eclipse',
+        'Sidestep Q2 dagger = cuts 70% of her damage! Clear her packmates with W cleave and shred her with LT.',
+        'Use E sideways to dodge Q2 bleed; when she W-dashes onto you, pop W shield and out-DPS her hard!',
+        'Your Q and W cleave delete her packmates instantly! Hold R for after she uses E hop.',
+        'Do NOT eat BOTH Q1 and Q2 daggers—sidestep Q2 cleanly.',
+        'You win extended Lethal Tempo fights from Level 1 onward. Rush Greaves → BoRK → Shieldbow.'],
+      ['Nami','Nami','offmeta','Favored',['ranged'],'enchanter','Q Bubble Stun + W Heal Bounce + R Tidal Wave',
+        'Free 10 CS/min lane! Sidestep Q Bubble and R Wave with E, then one-shot her squishy zero-dash kit.',
+        'Use E sideways to dodge Q Aqua Prison bubble—once Q misses, she has zero escapes!',
+        'Use W shield to absorb W Ebb and Flow poke. Rush Greaves → BoRK and take free plates.',
+        'Do NOT walk straight into her Q bubble under her turret.',
+        'Sustain early poke with D-Shield + Second Wind. Freeze Wave 5 and farm her on repeat.'],
+      ['Nasus','Nasus','top','Hard',['antiauto','statcheck'],'antiauto','W Wither (95% Slow + AS Cripple!) + Q Stacks',
+        'FREEZE Waves 1–6 and bully him off every Q stack! Post-6, bait R + Wither with E, snap back, then kill!',
+        'Press E forward to force his Wither + R, then INSTANTLY snap back with E2 to waste his entire ult!',
+        'Use Q3 + W to poke him off every cannon minion early. Buy QSS mid-game if you need to 1v1 him.',
+        'Do NOT fight Nasus inside his R + W Wither without QSS—Wither ruins your Q cooldown!',
+        'Slow push Wave 1–3 → Crash → FREEZE Wave 5 on your side! Starve him early and win 5v5s.'],
+      ['Nautilus','Nautilus','offmeta','Favored',['tank','burst'],'tank','Q Hook + Passive Root + Point-Click R',
+        'Stand behind minions vs Q! Rush Berserker\'s → BoRK and melt his tank build in sidelanes.',
+        'Use E sideways to dodge Q Dredge Line; snap back with E2 if he tries to R-engage with his jungler.',
+        'Use W %HP magic poke on cooldown to crack his W Titan\'s Wrath shield. Rush BoRK + LDR.',
+        'Do NOT fight him near walls where his Q hook gets a 50% cooldown refund!',
+        'Free BoRK scaling lane. Farm 10 CS/min and dominate mid-game teamfights.'],
+      ['Neeko','Neeko','offmeta','Hard',['ranged','burst'],'ranged_ap','E Minion-Root + W Clone + R Pop Blossom',
+        'Stand BESIDE minions (her E root gets longer through minions!). Snap back with E2 out of her R!',
+        'The moment she channels R Pop Blossom, press E2 snapback to cleanly escape the stun and nuke!',
+        'Use W shield to absorb her W 3rd-hit magic auto. Count your minions (4 casters = disguised Neeko!).',
+        'Do NOT stand directly behind minions—her E Tangle-Barbs roots for 3 seconds through waves!',
+        'Sustain with Fleet + D-Shield + Second Wind. Once you hit Greaves + BoRK, burst her when E is down.'],
+      ['Nidalee','Nidalee','offmeta','Skill',['ranged','burst'],'ranged_ap','Q Spear Poke + Cougar W-Q Execute',
+        'Stand behind minions vs Q Spear! Dodge Q = she deals 0 damage and loses every melee trade to LT.',
+        'Use E sideways to dodge Q Javelin Toss; punish her hard if she pounces in without landing Q.',
+        'Use W shield to absorb her Cougar Q Takedown burst. Watch her W traps in lane brushes.',
+        'Do NOT eat max-range Q spears from fog—keep minions between you and top brush!',
+        'Sustain early autos with D-Shield + Second Wind. Out-scale her massively at BoRK + Shieldbow.'],
+      ['Nilah','Nilah','offmeta','Hard',['antiauto','statcheck'],'antiauto','W Jubilant Veil (Dodges Autos & Q!) + R Pull',
+        'NEVER auto or Q her during her 2.25s W Jubilant Veil! Kite out her W with E, then shred her!',
+        'Press E backwards/sideways when she pops W dodge—wait 2.25s, then re-engage while W is on 24s CD!',
+        'Your W cleave STILL hits through her W dodge! Save R for after her W expires.',
+        'Do NOT stand and auto her during W Jubilant Veil—she dodges everything and heals with R!',
+        'Respect her W and Lv 6 R burst. At BoRK + Shieldbow + Mortal Reminder you out-teamfight her.'],
+      ['Nocturne','Nocturne','offmeta','Hard',['statcheck','burst'],'burst','W Spellshield + E Fear Tether + Lv 6 R',
+        'Break his E Fear tether by snapping back with E2! Pop his W Spellshield with W cleave before Q3/R.',
+        'HUGE COUNTER: If he casts E Unspeakable Horror tether on you, press E2 snapback to break it instantly!',
+        'Pop his W Spellshield with W cleave (NOT Q3 or R!). Respect his Lv 1–3 Q trail AD steroid.',
+        'Do NOT throw Q3 or R into his W Spellshield—it gives him massive bonus Attack Speed!',
+        'Respect Lv 1–5 stat-check. Buy Greaves → BoRK → Shieldbow and out-scale him in 5v5s.'],
+      ['Nunu & Willump','Nunu','offmeta','Favored',['tank'],'tank','W Snowball Roll + Q Sustain + R Absolute Zero',
+        'Free BoRK lane! Sidestep W Snowball with E, and CANCEL his R Absolute Zero instantly with Q3 or R!',
+        'Use E sideways to dodge W Biggest Snowball Ever—once it misses, run him down with Lethal Tempo!',
+        'HOLD Q3 or R strictly to CANCEL his R Absolute Zero channel! Buy Executioner\'s if he goes AP.',
+        'Do NOT stand inside his full-channel R Absolute Zero without interrupting it.',
+        'Free 10 CS/min scaling lane. Rush Greaves → BoRK and punish his roams by taking top plates.'],
+
+      // --- O (3) ---
+      ['Olaf','Olaf','top','Hard',['statcheck'],'statcheck_heal','Lv 1 Axe Run-Down + Unstoppable R',
+        'NEVER fight him in the middle of the lane! Kite his R for 3 seconds with E/Q3/R dash so his ult expires!',
+        '100% KITE TOOL vs R! Press E away when he pops Ghost+R—if he can\'t hit you for 3s, his R turns off!',
+        'Use Q3 and R strictly as DASHES AWAY when he presses R Ragnarok. Never trade into low-HP lifesteal.',
+        'Do NOT throw Q3/R to CC him during R Ragnarok—he is 100% CC-immune!',
+        'Freeze right outside your turret! If wave pushes to his side, call jungler to crash—never walk up alone.'],
+      ['Orianna','Orianna','offmeta','Skill',['ranged'],'ranged_ap','Q-W Ball Zone + E Shield + R Shockwave',
+        'D-Shield + Second Wind! Track her Ball position—use E2 snapback to dodge her R Shockwave!',
+        'Engage with E + Q3 when her Ball is far away from her; snap back if she self-casts R Shockwave!',
+        'Use W shield to absorb Q-W poke. She has zero dashes—once you hit Greaves + Vamp, run her down.',
+        'Do NOT clump on top of her Ball post-6 without E2 or Flash ready.',
+        'Concede Wave 1–3 poke. Freeze Wave 5 and farm her immobile kit on repeat.'],
+      ['Ornn','Ornn','top','Favored',['tank','antiauto'],'tank','W Unstoppable + Brittle %HP Burst + Armor',
+        'Dodge his W final tick (Brittle) with E! Rush BoRK + LDR and melt him in sidelanes.',
+        'Use E sideways to dodge W Brittle breath and E pillar knockup, then shred him with Lethal Tempo.',
+        'NEVER Q3 into his W Unstoppable. Use Q3/R to interrupt his R2 ram headbutt in lane or teamfights!',
+        'Do NOT throw Q3 or R while his W fire breath is active (he is Unstoppable!).',
+        'Free BoRK scaling lane. Respect his Lv 6 full combo burst below 60% HP; otherwise dominate him.'],
+
+      // --- P (3) ---
+      ['Pantheon','Pantheon','top','Hard',['burst'],'burst','Point-Click W Stun + E Invuln + Q Poke',
+        'Survive Lv 1–5 with D-Shield + Bone Plating! At Level 6 you have a combat Ult and he doesn\'t—crush him!',
+        'HOLD E until after his W stun, OR use E to dash BEHIND his E Aegis shield to deal full damage!',
+        'Press W right as he jumps with W stun (shield absorbs PtA combo!). Dash behind his E with Q3/R.',
+        'Do NOT dump your Q3/R into his E Aegis Assault shield—wait 1.5s or dash BEHIND him!',
+        'Concede Wave 1–3 gracefully! Don\'t die pre-6. At Level 6 + Greaves + Vamp you win every all-in.'],
+      ['Poppy','Poppy','top','Hard',['antiauto','burst'],'antiauto','W Anti-Dash (Blocks Q3/E!) + Wall Stun',
+        'Stay CENTER lane (off walls)! NEVER Q3/E into her W ring. Yone R is a BLINK and ignores her W!',
+        'Wait out her 2s W ring before pressing E or Q3. Note: Your E2 snapback is unstoppable and ignores W!',
+        'Sidestep Q2 pop. Remember: Yone R is a BLINK, not a dash—it goes right through Poppy\'s W!',
+        'Do NOT Q3 or E while her W Steadfast Presence circle is glowing—you get grounded & stunned!',
+        'Don\'t force early ego trades into her Armor + W. Farm calmly to BoRK + LDR and out-scale her.'],
+      ['Pyke','Pyke','offmeta','Favored',['burst'],'burst','Q Hook + E Dash Stun + R Execute',
+        'Stand behind minions vs Q! Dodge his E stun and R X-execute with E, and one-shot his zero-bonus-HP bar!',
+        'Use E sideways to dodge E Phantom Undertow stun and his R Death from Below X-mark!',
+        'Use W shield to stay above his R execute threshold! He cannot build bonus HP—he melts to Greaves + BoRK.',
+        'Do NOT let him hook you under his tower or stay below 30% HP post-6.',
+        'Shove him in (Pyke has zero waveclear!). Punish his roams by devouring top turret plates.'],
+
+      // --- Q (2) ---
+      ['Qiyana','Qiyana','offmeta','Skill',['burst'],'burst','Grass Q Stealth + Water Q Root + R Wall Stun',
+        'Stay CENTER lane (off walls vs R)! Sweep her Grass Q stealth with W cleave and out-DPS her with LT.',
+        'NEVER E forward near river/lane walls post-6 (her R slams the whole wall!). Wait out Grass Q stealth.',
+        'Use W cleave inside her Grass Q circle to get a shield and track her. Rush Shieldbow vs her burst.',
+        'Do NOT fight her near terrain post-6—stay strictly center lane!',
+        'You win extended Lethal Tempo trades hard once her W/Q burst is down. Out-scale her in sidewaves.'],
+      ['Quinn','Quinn','top','Hard',['ranged'],'ranged_ad','Ranged Kite + E Vault Interrupt + Roam R',
+        'D-Shield + Second Wind + Fleet! Bait her E Vault first, then R onto her. Ping Lv 6 roams & take plates!',
+        'Walk/E at her to force her E Vault, THEN press R to gapclose right onto her!',
+        'Use W shield to absorb Harrier autos. Save R strictly for AFTER she uses E Vault.',
+        'Do NOT Q3 straight at her while her E Vault is up—she interrupts your Q3 mid-air!',
+        'Concede Wave 1–3 cleanly. When she roams at Level 6, spam-ping MIA and devour her turret plates.'],
+
+      // --- R (10) ---
+      ['Rakan','Rakan','offmeta','Favored',['burst'],'enchanter','W Knockup + R Charm + E Dash',
+        'Free BoRK/Yun Tal scaling lane! Sidestep his telegraphed W Grand Entrance with E and shred him.',
+        'Use E sideways to dodge W knockup; once W is down (16s CD), run him down with Lethal Tempo!',
+        'Use W shield to absorb Q poke. He has weak waveclear—shove him in and take plates.',
+        'Do NOT dive him under tower while his W + R Charm are up.',
+        'Free 10 CS/min lane. Rush Greaves → BoRK and dominate mid-game teamfights.'],
+      ['Rammus','Rammus','offmeta','Hard',['antiauto','tank'],'antiauto','W Thornmail Reflect (Kills Auto-Attackers!) + E Taunt',
+        'NEVER auto-attack him while his W Defensive Ball Curl spikes are up! Wait 6s, then shred him with BoRK + LDR!',
+        'The moment he pops W spikes, press E2 snapback or walk away! Buy Wit\'s End/MR (his W reflect is MAGIC dmg!).',
+        'Cancel his Q Powerball with Q3! Your W cleave deals %HP magic damage without triggering W reflect.',
+        'Do NOT auto-attack Rammus during W Curl—you will literally kill yourself on his reflect damage!',
+        'Zero ego trades! Shove waves, ignore him while W is up, and buy BoRK + LDR + Wit\'s End/Bloodthirster.'],
+      ["Rek'Sai",'RekSai','top','Skill',['statcheck'],'statcheck_heal','Infinite Fury Sustain + Unburrow Knockup',
+        'Punish her weak waveclear! Buy Greaves → BoRK so she has to spend Fury on waves instead of healing.',
+        'Use E to kite her Q flurry after unburrow, or chase her down right after she wastes E tunnel.',
+        'Match her unburrow knockup with W shield. Hold Q3/R to finish her after her R Void Rush lands.',
+        'Do NOT take short meaningless trades—she burrows and heals it all back with Fury.',
+        'Shove her in post-Greaves. You out-scale and out-teamfight Rek\'Sai massively at 2 items.'],
+      ['Rell','Rell','offmeta','Favored',['tank','burst'],'tank','W Crash Down + Q Shield Break + R Magnet',
+        'Free BoRK lane! WARNING: Her Q Shattering Strike BREAKS your W & Shieldbow shields—dodge Q/W with E!',
+        'Use E sideways to dodge W Crash Down (leaves her super slow in Dismounted form = free kill!).',
+        'Save W shield for AFTER her Q if possible. Rush Greaves → BoRK → LDR and melt her.',
+        'Do NOT get hit by W Crash Down under her turret.',
+        'Zero solo kill threat. Farm 10 CS/min to BoRK + LDR and dominate mid-game.'],
+      ['Renata Glasc','Renata','offmeta','Favored',['ranged'],'enchanter','Q Handshake Root + W Bailout Revive + R Berserk',
+        'Dodge Q Handshake = free kill! Snap back with E2 to dodge her R Hostile Takeover wave!',
+        'Use E sideways to dodge Q root and R wave—she has zero dashes and melts to Greaves + BoRK.',
+        'If she uses W Bailout on herself, keep hitting to finish her before she can get a takedown!',
+        'Do NOT walk into her R Berserk wave in teamfights—flash or E2 snapback out!',
+        'Free 10 CS/min lane. Sustain early autos with D-Shield + Second Wind and devour plates.'],
+      ['Renekton','Renekton','top','Hard',['burst'],'burst','50-Fury W Stun (BREAKS SHIELDS!) + Burst',
+        'Abuse him Lv 1–2 (0 Fury!). Respect 50+ Fury completely—concede CS, rush Greaves + BoRK, out-scale!',
+        'NEVER E forward when he has 50+ Fury! He will E-W your face, break your shield, and one-shot you.',
+        'Use W shield ONLY AFTER his Empowered W stun ends (otherwise he shatters W!). Hold Q3 to kite R.',
+        'Do NOT rely on W or Shieldbow vs 50-Fury Renekton—Empowered W SHATTERS shields before damaging!',
+        'Punish him Lv 1 (0 Fury). From Lv 3–10 respect his red Fury bar, farm under tower, crush him at 2 items.',
+        { proNotes: 'Yone\'s classic top lane counterpick. Renekton\'s 50-Fury Empowered W destroys shields (both Yone W and Immortal Shieldbow!) before applying damage. Bully him at Level 1 with 0 Fury, then respect every 50+ Fury window from Level 3 onward. Take Bone Plating + Exhaust (or TP), farm to BoRK + 100% Crit, and watch him become useless in 5v5s.' }],
+      ['Rengar','Rengar','top','Hard',['statcheck','burst'],'burst','Bush Leap Spam + Double-W Heal + Burst',
+        'HUG RIVER SIDE (away from bushes)! Respect 4-Ferocity bar, survive Lv 1–5, and out-scale at 2 items.',
+        'Use E strictly on the river side away from brush. Never snap back next to a top bush!',
+        'Press W right as he leaps out of bush to absorb Q burst. Hold Q3 to interrupt his straight leap.',
+        'Do NOT fight Rengar near the 3 top lane bushes—play strictly on the river side of the lane!',
+        'Keep the wave on the river side. Don\'t die to Lv 1–3 bush cheese; you crush him in 5v5s.'],
+      ['Riven','Riven','top','Hard',['burst'],'burst','Fast Q Combo + W Stun + Lv 6 Burst',
+        'Respect Lv 1–3 & Lv 6 burst! Interrupt her Q3 hop with your Q3, and run her down when Q/E are on CD!',
+        'Use E sideways to dodge her Q3 knockup or R2 Wind Slash! Never E forward while all her Qs are up.',
+        'Press W right as she E-Q1s onto you to absorb burst. Buffer Q3 into her Q3 hop to cancel knockup!',
+        'Do NOT let her trade onto you for free when your Bone Plating is down.',
+        'Keep Bone Plating up for her engage. At BoRK + Shieldbow + Death\'s Dance you out-DPS & out-teamfight her.'],
+      ['Rumble','Rumble','top','Hard',['ranged'],'ranged_ap','Q Flamespitter Shove + Overheat + R Carpet',
+        'D-Shield + Second Wind + Fleet! Trade ONLY when his Q Flamespitter is on cooldown. E/Q3 OUT of R!',
+        'Engage right as his Q Flamespitter turns off, and snap back immediately if he drops R Equalizer.',
+        'Use W shield to absorb his E harpoons. Hold Q3/R to immediately dash OFF his R fire carpet.',
+        'Do NOT stand inside his Q Flamespitter or R Equalizer carpet!',
+        'Accept being pushed in Levels 1–5. Buy Vamp + Greaves, sustain through poke, and 100-0 him at BoRK.'],
+      ['Ryze','Ryze','top','Hard',['ranged'],'ranged_ap','Point-Click EW Root + Phase Rush Kite + Shove',
+        'D-Shield + Second Wind + Fleet! Bait his Phase Rush & EW root first, then run him down with E + BoRK.',
+        'Use E + Q3 to force his Phase Rush speed—once PR is on 30s CD, he cannot kite your next E!',
+        'Use W shield to absorb E-Q poke. Cancel his R Realm Warp escape with Q3 or R!',
+        'Do NOT stand near Flux-marked minions (his E-Q spreads through the wave!).',
+        'Concede Lv 1–4 shove. At BoRK + Shieldbow + Wit\'s End you shred him in sidelanes.'],
+
+      // --- S (18) ---
+      ['Samira','Samira','offmeta','Skill',['ranged','burst'],'ranged_ad','W Blade Whirl (Blocks Q3!) + R Inferno Trigger',
+        'NEVER throw Q3 into her W Blade Whirl! Hold Q3 or R to CANCEL her R Inferno Trigger instantly!',
+        'Wait out her 0.75s W spin before using Q3; rush Executioner\'s/Mortal Reminder if she snowballs.',
+        'HOLD Q3 or R strictly to CANCEL her R Inferno Trigger! Without R, she loses to Lethal Tempo.',
+        'Do NOT fire Q3 whirlwind into her W Blade Whirl—it deletes projectiles!',
+        'Concede Lv 1–2. At 1100g Greaves + Vamp you beat her cleanly by interrupting her R.'],
+      ['Sejuani','Sejuani','top','Favored',['tank','burst'],'tank','W Poke + E Stun %HP Magic Burst + Passive Armor',
+        'Pop her Passive Frost Armor with 1 Q, wait 3s for it to drop, then shred her with BoRK + LDR!',
+        'Use E sideways to dodge W2 lash and R Glacial Prison bola, then run her down with Lethal Tempo.',
+        'Use W shield right as she hits 4 Frost stacks to absorb her E shatter burst!',
+        'Do NOT dump your entire R combo while her Passive Frost Armor is active!',
+        'Free BoRK scaling lane. Rush Greaves → BoRK → LDR and dominate sidelanes.'],
+      ['Senna','Senna','offmeta','Favored',['ranged'],'ranged_ad','Long-Range Q Poke + W Delayed Root + Zero Dashes',
+        'D-Shield + Second Wind + Fleet! Sidestep W root with E, and one-shot her ultra-squishy kit at Greaves!',
+        'If her W Last Embrace hits you, E2 snapback right as the root triggers to safely disengage!',
+        'She has the lowest base HP in League—one E + Q3 + R combo deletes her from 100% HP!',
+        'Do NOT stand lined up with minions where her Q heals her AND pokes you.',
+        'Concede Wave 1–2. Freeze Wave 5 and farm her immobile kit on repeat.'],
+      ['Seraphine','Seraphine','offmeta','Favored',['ranged'],'ranged_ap','Long-Range Waveclear + E Root + R Encore',
+        'Free 10 CS/min lane! Sidestep E and R Encore with E, and run her zero-dash kit down every E!',
+        'Use E sideways to dodge R Encore charm—once R is down, she has zero self-peel.',
+        'Use W shield to absorb Q/E poke. Rush Greaves → BoRK/Yun Tal and freeze Wave 5.',
+        'Do NOT stand in a straight line behind teammates in teamfights vs R Encore!',
+        'Sustain early poke with D-Shield + Second Wind. She cannot match Yone in a long top lane.'],
+      ['Sett','Sett','top','Hard',['statcheck','burst'],'burst','Lv 1–3 Stat-Check + W Center True Damage',
+        'Space his E pull with max-range Q! ALWAYS save E/Q3 to dash BEHIND his W True Damage!',
+        'Hold E to sidestep his W Haymaker center True Damage! Never burn E2 before he uses W.',
+        'Use Q3 or R to dash straight THROUGH him when he channels W Haymaker. Match Q punches with W.',
+        'Do NOT stand in front of his W Haymaker center line—save E/Q3/R to dodge it!',
+        'Respect Lv 1–3 completely! Let him push, farm to Greaves + BoRK, and kite his slow kit.'],
+      ['Shaco','Shaco','offmeta','Skill',['burst'],'burst','Q Stealth Blink + W Fear Boxes + R Clone',
+        'Buy Oracle Lens (Sweeper) Level 1–6! Never chase him into bush boxes—shove him in and out-scale!',
+        'Sweep boxes before pressing E! Use W cleave to reveal/trigger boxes safely.',
+        'Never burn R on his R Clone (real Shaco takes less damage & has Mythic/item buffs!).',
+        'Do NOT ego-chase Shaco into unwarded top bushes—it\'s ALWAYS a 3-box fear trap!',
+        'Free farm lane. Shaco top has zero waveclear—shove waves, take plates, and 1v9 teamfights.'],
+      ['Shen','Shen','top','Skill',['antiauto','tank'],'antiauto','W Auto/Q Block + Lv 1–5 Q Pull + Global R',
+        'Respect Lv 1–5 Q pull! Wait out his 1.75s W dodge zone, rush BoRK, and devour his turret when he Ults!',
+        'Use E sideways to dodge E Taunt! WARNING: Don\'t let him place his Spirit Blade on your E snapback.',
+        'Your W cleave STILL hits through his W dodge zone! Hold Q3/R to CANCEL his R Stand United!',
+        'Do NOT auto or Q him inside his W Spirit\'s Refuge zone—walk out for 1.75s, then shred him!',
+        'Shove him in post-Greaves! Keep him trapped under tower so he can\'t R bot for free.'],
+      ['Shyvana','Shyvana','top','Skill',['statcheck','tank'],'statcheck','VGU Scalemail Armor/MR + Dragon Q3 Nuke + R Fear',
+        'Punish weak pre-6 human form with Q spacing! Kite her Dragon W detonation heal & 3rd Q nuke with E!',
+        'Buffer E2 or R when she R-fears into Dragon Form, and snap back out of her W Inferno Aegis detonation!',
+        'Use W shield to absorb E Molten Burst fireball. Rush BoRK + Shieldbow + LDR to melt Scalemail stacks!',
+        'Do NOT stand in melee range of Dragon Form 3rd Q Emberstrike nuke or W missing-HP heal detonation!',
+        'Bully her Levels 1–5 before she stacks Scalemail. Post-6 bait Dragon Form with E, snap back, then shred.',
+        { proNotes: 'Patch 26.06 VGU Shyvana permanently stacks Armor/MR via Scalemail and transforms into a massive drain-bruiser in Dragon Form (3rd Q Emberstrike nuke + W Inferno Aegis missing-HP heal detonation + Unstoppable R Fear). Punish her weak human form Levels 1–5 with max-range Q spacing. Post-6, use E to bait her R Dragon\'s Descent and snap back before her W detonation heal or Q3 nuke lands. BoRK → Immortal Shieldbow → LDR cuts straight through her Scalemail stacks.' }],
+      ['Singed','Singed','top','Favored',['tank'],'tank','Level 1 Proxy + Poison Trail + W Grounding',
+        'Buy early Vamp Scepter (900g) so you tank waves outside tower with 100% HP and scale for FREE!',
+        'NEVER E-chase him into poison! Careful: his W Mega Adhesive grounds you and stops E2/Q3/R.',
+        'Use W shield to tank minion waves cleanly if he proxies. Free 10 CS/min scaling game!',
+        'Do NOT chase Singed through his poison trail—EVER!',
+        'Escort Wave 1 if possible; if he proxies, buy Vamp Scepter, farm 10 CS/min, and 1v9 mid-game.'],
+      ['Sion','Sion','top','Favored',['tank'],'tank','Infinite HP Scaling + Q Charge + Proxy',
+        'Cancel his Q charge with Q3 or dodge it with E! Rush Berserker\'s → BoRK and shred his giant HP bar!',
+        'Use E sideways to dodge Q slam or R train, then run him down with Lethal Tempo + BoRK.',
+        'HOLD Q3 strictly to cancel his Q Decimating Smash channel (puts it on cooldown!).',
+        'Do NOT skip BoRK—Sion stacks 6,000+ HP and BoRK melts him in 3 seconds!',
+        'Free lane. Rush BoRK, match his sidelane push so he never gets Demolish procs, and farm him.'],
+      ['Sivir','Sivir','offmeta','Favored',['ranged'],'ranged_ad','Q Boomerang + E Spellshield + Infinite Waveclear',
+        'Pop her E Spellshield with W cleave FIRST! She has zero dashes—run her down with E + Q3 + R!',
+        'Use E sideways to dodge Q return boomerang; stick to her through her R speed with BoRK slow!',
+        'NEVER throw Q3 or R into her E Spellshield—crack it with W cleave first!',
+        'Do NOT stand in open lane eating both hits of Q Boomerang Blade.',
+        'Sustain early with D-Shield + Second Wind. At 1100g Greaves + Vamp she cannot survive your all-in.'],
+      ['Skarner','Skarner','top','Favored',['tank','burst'],'tank','Q Rock %HP + E Wall Kidnap + R Suppress',
+        'Dodge his E wall charge with E/Q3! Rush BoRK + LDR and melt his HP-stacking build.',
+        'Use E sideways to dodge E charge. Careful: his R Suppress holds you until it ends!',
+        'Cancel his E charge with Q3 knockup! Use W shield to absorb his Q rock throw.',
+        'Do NOT stand near walls or his turret edge where his E/R kidnaps you.',
+        'Stay center lane, rush Greaves → BoRK, and run him down in extended Lethal Tempo fights.'],
+      ['Smolder','Smolder','top','Favored',['ranged'],'ranged_ad','Ranged Q Stack Poke + E Flight + 225 Execute',
+        'E + Q3 forces his E Flap Flap (24s CD), then R onto him for a free kill! End before 225 stacks.',
+        'Use E + Q3 to force his E flight, then kill him on the very next E cooldown!',
+        'Hold R strictly for AFTER he uses E Flap Flap so he cannot fly over a wall.',
+        'Do NOT let him free-stack Q on waves for 20 minutes—freeze and kill him!',
+        'Freeze Wave 5 on your side! At 1100g Greaves + Vamp, Smolder cannot walk up without dying.'],
+      ['Sona','Sona','offmeta','Favored',['ranged'],'enchanter','Q Poke + W Heal + R Crescendo Stun',
+        'Free 10 CS/min lane! Sidestep/flash her R Crescendo and one-shot her ultra-squishy kit at Greaves!',
+        'Engage with E + Q3—she has zero dashes and dies in 2 seconds before she can heal!',
+        'Use W shield to absorb Q Power Chord poke. Rush Greaves → BoRK/Yun Tal and freeze Wave 5.',
+        'Do NOT dive her under tower while her R Crescendo stun is up.',
+        'Sustain Lv 1–2 with D-Shield + Second Wind. Snowball top lane and end before her 5v5 scaling.'],
+      ['Soraka','Soraka','offmeta','Favored',['ranged'],'enchanter','Q Starcall Slow + E Instant Silence Zone',
+        'Step OUT of her E Equinox Silence circle immediately! Buy Executioner\'s if needed and run her down.',
+        'NEVER stay inside her E Silence circle (stops your E2/Q3/W/R!). Sidestep Q Starcall with E.',
+        'Once her E Silence is on 20s CD, E + Q3 + R deletes her zero-mobility kit instantly.',
+        'Do NOT stand in her E Silence circle until it roots you!',
+        'Free 10 CS/min lane. Rush Greaves → BoRK and take free plates.'],
+      ['Swain','Swain','top','Skill',['ranged'],'ranged_ap','E Pull + R Drain Tank Teamfight',
+        'Dodge E claw (walk sideways, not straight back!). When he presses R, snap back with E2 so R turns off!',
+        'HUGE COUNTER: E forward to force his R, then E2 snapback out for 5s so his R expires completely!',
+        'Use W shield to absorb Q bolts. Buy Mortal Reminder 3rd item to cut his R healing.',
+        'Do NOT fight inside his R Demonic Ascension—disengage for 5 seconds so his R expires!',
+        'You kill him easily pre-6 when he misses E. Post-6 disengage his R and shred him with BoRK.'],
+      ['Sylas','Sylas','top','Skill',['burst'],'burst_ap','W Kingslayer Heal + E2 Chains + Steals Yone R',
+        'Stand behind minions vs E2 chains! Buy Executioner\'s (800g) early and dodge his stolen Yone R!',
+        'Use E sideways to dodge E2 chains and his stolen Yone R! You win extended LT trades cleanly.',
+        'Buy Executioner\'s Calling early to gut his W heal! Match his E2 burst with W shield.',
+        'Do NOT fight him at 25% HP without Anti-Heal—his W heal baits kills constantly!',
+        'Bully him Lv 1–2 before he has E+W. Rush Greaves + Executioner\'s → BoRK → Shieldbow.'],
+      ['Syndra','Syndra','offmeta','Skill',['ranged','burst'],'ranged_ap','E Scatter the Weak Pushback + R Sphere Nuke',
+        'Bait her E pushback (17s CD) first! Once E is down, she has ZERO escapes and dies to E + R!',
+        'Use E sideways to dodge Q-E stun! Wait for E to be spent before committing Q3/R.',
+        'Use W shield to absorb Q poke. Immortal Shieldbow lifeline completely denies her R execute!',
+        'Do NOT throw Q3 straight into her E Scatter the Weak—it knocks you back and stuns you!',
+        'Concede Lv 1–3 poke with D-Shield + Second Wind. Freeze Wave 5 and punish her E cooldown.'],
+
+      // --- T (11) ---
+      ['Tahm Kench','TahmKench','top','Skill',['tank','statcheck'],'tank','Infinite Grey Health + Q Sustain + R Devour',
+        'Stand BEHIND minions vs Q! Cancel his W dive with Q3, rush BoRK, and shred his huge HP bar.',
+        'Use E to dodge W Abyssal Dive knockup and snap back before 3 Passive stacks near his tower!',
+        'HOLD Q3 to cancel his W dive channel! Never stay at 3 stacks near his turret.',
+        'Do NOT fight him pre-BoRK in melee range without minions blocking his Q tongue!',
+        'Tahm has awful waveclear! Shove him in post-Greaves, rush BoRK, and melt him at 1–2 items.'],
+      ['Taliyah','Taliyah','offmeta','Hard',['ranged','burst'],'ranged_ap','E Unraveled Earth (Stuns ALL Dashes!) + W Shove',
+        'NEVER Q3 or E1 over her E Unraveled Earth rocks—it stuns you! Wait 4s for rocks to expire, then kill!',
+        'Use E BEFORE she places rocks, or walk around her E field—remember Yone R is a BLINK and ignores E!',
+        'Yone R Fate Sealed is a BLINK, so it does NOT trigger Taliyah E stun! Use R to bypass her rocks!',
+        'Do NOT Q3 dash across her E Unraveled Earth rocks—you get stunned and one-shot!',
+        'Sustain Q poke with D-Shield + Second Wind. Wait out E rocks and punish her immobility.'],
+      ['Talon','Talon','offmeta','Skill',['burst'],'burst','Lv 2 W-Q-Ignite Bleed + E Wall Parkour',
+        'Dodge W2 return rake = he CANNOT proc Passive Bleed! Respect Lv 2, then crush him with LT!',
+        'Use E sideways to dodge W2 return blades! Without 3 Passive stacks, Talon deals half damage.',
+        'Use W shield right as he Q-jumps onto you. Buy Sweeper/Oracle Lens for his R stealth.',
+        'Do NOT eat W1 + W2 at Level 2—his Passive + Ignite first-bloods careless laners!',
+        'Respect Lv 2. From Level 3 + Greaves onward, you hard-win lane and punish his roams with plates.'],
+      ['Taric','Taric','offmeta','Skill',['tank','statcheck'],'tank','E Dazzle Stun + Passive Double-Auto + R Invuln',
+        'Sidestep E Dazzle with E! Bait his R Cosmic Radiance (2.5s delay), snap back with E2, then kill him!',
+        'NEVER stand and trade into his Passive Bravado autos Lv 1–3! Kite his R with E2 snapback.',
+        'Use W %HP magic poke on cooldown. Rush Greaves → BoRK → LDR and out-farm him.',
+        'Do NOT ego-brawl Taric Lv 1–3 in melee—his Passive armor + heal wins early slugfests!',
+        'Taric top goes OOM fast if he spams Q. Freeze, rush BoRK, and dominate mid-game.'],
+      ['Teemo','Teemo','top','Skill',['ranged','antiauto'],'ranged_ap','Q Blind (Blocks Autos!) + Magic Poison + Shrooms',
+        'HUGE TIP: Yone\'s Q and W STILL HIT through Teemo Blind! D-Shield + Second Wind + Sweeper → run him down!',
+        'E + Q3 onto him—when he Blinds you, keep landing Q + W while walking with him, then auto him to death!',
+        'Buy Oracle Lens at Lv 6! Your Q, W, and R all ignore Blind completely.',
+        'Do NOT panic-auto while Blinded—your Q and W STILL HIT through Blind!',
+        'Concede Wave 1–3 cleanly. At 1100g Greaves + Vamp + Sweeper, Teemo dies on every E.'],
+      ['Thresh','Thresh','offmeta','Favored',['ranged','burst'],'tank','Q Hook + E Flay Interrupt + W Lantern',
+        'Stand behind minions vs Q! Bait his E Flay (it interrupts Q3!), then shred his squishy early HP.',
+        'Use E sideways to dodge Q Death Sentence; once E Flay is down, run him down with Lethal Tempo!',
+        'Use W shield to absorb his E Passive charged auto. Rush Greaves → BoRK.',
+        'Do NOT Q3 straight into his E Flay—wait for him to waste Flay first!',
+        'Free BoRK scaling lane. Sustain his early auto poke with D-Shield + Second Wind.'],
+      ['Tristana','Tristana','offmeta','Hard',['ranged','burst'],'ranged_ad','W Rocket Jump + E Bomb Burst + R Knockback',
+        'D-Shield + Second Wind + Exhaust/TP! Respect her Lv 2–3 W-E all-in, then out-scale at BoRK + Shieldbow!',
+        'Press E backwards/sideways when she W-jumps onto you with E bomb—snap back before 4th stack explodes!',
+        'Use W shield to absorb her E Explosive Charge detonation! Hold R for after her W jump or R knockback.',
+        'Do NOT ego-fight her Level 2–3 W-E-Ignite burst—concede early push cleanly!',
+        'Her E passive auto-pushes every wave to your tower! Farm safely under tower to Greaves + Shieldbow.'],
+      ['Trundle','Trundle','top','Hard',['statcheck'],'statcheck_heal','Lv 1 Q Bite Cheese + R Stat Steal + Splitpush',
+        'Space his Q bite with max-range Q! Bait his R + W with E, snap back, and out-teamfight him 10x over!',
+        'Press E forward to force his W + R, then INSTANTLY E2 snapback out! Never stand in his ice ring.',
+        'Hold Q3/R to jump over his E Pillar! Use W shield to absorb his Q bite.',
+        'Do NOT stand and auto-trade Trundle at Level 1 or inside his W Frozen Domain + R!',
+        'Respect Lv 1–6 stat-check completely. Clear waves cleanly and win 5v5 fights where Trundle is useless.'],
+      ['Tryndamere','Tryndamere','top','Hard',['statcheck'],'burst','Full Fury Crit RNG + 5s Undying Rage (R)',
+        'Respect full Fury Lv 1! Force his R with E, then KITE his 5-second Undying Rage with E2 + Q3 + R!',
+        'Use E to force his R Undying Rage, then immediately E2 snapback 1000 units away to burn 3s of R!',
+        'Hold Q3 and R strictly to KITE away during his 5-second R window. Turn away from his W chicken slow!',
+        'Do NOT trade Level 1 when his Fury bar is full (35%+ crit RNG)!',
+        'Never let him freeze on his side. Match his sidelane waveclear and crush him in 5v5s.'],
+      ['Twisted Fate','TwistedFate','offmeta','Skill',['ranged','burst'],'ranged_ap','Point-Click Gold Card Stun + Global R',
+        'D-Shield + Second Wind! Time E2 snapback to CLEANSE his Gold Card stun, and punish his weak 1v1!',
+        'CHALLENGER TRICK: Press E2 right as Gold Card flies at you—Yone E2 cleanses the stun completely!',
+        'Engage the exact second he uses Blue/Red card on the wave! Ping his Lv 6 R roams & take plates.',
+        'Do NOT walk into melee range when he has Gold Card locked without E2 ready!',
+        'Concede Lv 1–3 poke. At 1100g Greaves + Vamp he cannot survive your E + Q3 + R all-in.'],
+      ['Twitch','Twitch','offmeta','Favored',['ranged'],'ranged_ad','Q Stealth Ambush + E Expunge + R Range',
+        'Buy Control Wards! He has ZERO dashes—one E + Q3 + R combo deletes him whenever he exits stealth!',
+        'Use E + Q3 to gapclose instantly when he breaks Q stealth; BoRK slow locks him down.',
+        'Use W shield to absorb his E Contaminate burst. Respect his Lv 6 R range in open lane.',
+        'Do NOT stay at 40% HP with no Control Ward—he will Q-stealth back to lane and ambush you!',
+        'Concede Lv 1–2. Freeze Wave 5 and farm his immobile kit on repeat.'],
+
+      // --- U (2) ---
+      ['Udyr','Udyr','top','Skill',['tank','statcheck'],'tank','Awakened R Shove + W Shield + E Stun',
+        'Space his E Bear Stun with max-range Q! Rush BoRK + LDR and shred his W shield sustain.',
+        'Use E sideways to kite out of his Awakened R storm and avoid his E stun.',
+        'Never Q3 into Awakened E (CC-immune!). Use W shield to absorb his R slow/burn.',
+        'Do NOT throw Q3/R into his Awakened E (CC-immune!).',
+        'Farm calmly to Vamp + Greaves → BoRK. You out-DPS and out-teamfight him hard at 2 items.'],
+      ['Urgot','Urgot','top','Skill',['statcheck'],'statcheck','Lv 1 E Flip Cheese + Lv 9 W Toggle + R Execute',
+        'Dodge his E flip with E/Q3 = you WIN! Stay on his spent shotgun knee side, and let Shieldbow block R!',
+        'Use E sideways to dodge his telegraphed E Disdain flip—if he misses E, run him down!',
+        'Stay on his spent shotgun knee side. Immortal Shieldbow lifeline stops his 25% R execute!',
+        'Do NOT fight him at Level 1 (E flip cheese) or Level 9 (maxed W toggle) if he lands E!',
+        'He auto-pushes with passive shotguns. Freeze near tower, rush Greaves → BoRK, punish missed E.'],
+
+      // --- V (10) ---
+      ['Varus','Varus','top','Hard',['ranged'],'ranged_ad','Ranged %HP Blight + On-Hit / AP + R Root',
+        'D-Shield + Second Wind + Fleet! Varus has ZERO dashes—dodge R root with E and one-shot him at Greaves!',
+        'Use E sideways to dodge R Chain of Corruption! Once R misses, he has zero escapes and dies.',
+        'Use W shield to absorb Q/E Blight pops. Rush Greaves → BoRK → Shieldbow.',
+        'Do NOT eat 3 Blight stacks + Q/E pop—it deals massive % Max-HP magic damage!',
+        'Concede Wave 1–3. Freeze near your turret—overextended Varus is free food for jungle + Yone R.'],
+      ['Vayne','Vayne','top','Hard',['ranged'],'ranged_ad','% Max-HP True Dmg (W) + E Condemn + Stealth R',
+        'D-Shield + Second Wind + Fleet! Buy Oracle Lens at Lv 6, stay off walls, and one-shot her at 1–2 items!',
+        'E + Q3 forces her E Condemn or R-Q tumble. Pop Oracle Lens immediately when she presses R!',
+        'Hold R until AFTER she uses E Condemn or Q tumble! Your W shield absorbs her poke.',
+        'Do NOT stand near walls (E Condemn stun!) and NEVER walk straight at her without Q3!',
+        'Concede Wave 1–3 gracefully. Vayne top ruins their frontline—hit Greaves + BoRK and win 5v5s.'],
+      ['Veigar','Veigar','offmeta','Favored',['ranged','burst'],'ranged_ap','E Event Horizon Cage + R Missing-HP Nuke',
+        'Yone R is a BLINK and jumps straight OVER his E Cage! Bait E Cage, then one-shot him with R!',
+        'NEVER E1 or Q3 into his E Cage wall—use R Fate Sealed to BLINK cleanly over his cage!',
+        'Immortal Shieldbow lifeline ruins his R Primordial Burst execute! Punish his weak Lv 1–5.',
+        'Do NOT dash into his E Event Horizon wall—only blink (R/Flash) or walk out!',
+        'Freeze Wave 5 to starve his Q stacks. Once you hit Greaves + Vamp he cannot walk up to the wave.'],
+      ["Vel'Koz",'Velkoz','offmeta','Favored',['ranged'],'ranged_ap','Q Split Poke + E Knockup + R True Dmg Laser',
+        'Dodge E knockup = free kill! Cancel his R Life Form Disintegration instantly with Q3 or R!',
+        'Use E sideways to dodge E Tectonic Disruption and Q splits—he has ZERO dashes!',
+        'HOLD Q3 or R to immediately cancel his R laser! Sustain early poke with D-Shield + Second Wind.',
+        'Do NOT eat 3 Passive stacks (True Damage proc) for free.',
+        'Concede Wave 1–2. Freeze Wave 5 and farm his immobile kit on repeat from 1100g Greaves onward.'],
+      ['Vex','Vex','offmeta','Hard',['ranged','burst'],'burst_ap','Passive Gloom (Punishes EVERY Dash!) + Fear',
+        'Track her red Passive Fear bar! Trade ONLY when her Fear bar is down, and sustain with Fleet + D-Shield.',
+        'NEVER E + Q3 into her while her Passive Fear bar is full—she fears your dash and chunks you!',
+        'Wait for her to waste Fear on the wave, THEN E + Q3! Use W shield to absorb Q/E poke.',
+        'Do NOT spam Q3/E dashes into her while her Passive Fear is up!',
+        'Survive Lv 1–5 calmly. Buy Greaves → BoRK → Shieldbow/Wit\'s End and out-scale her in sidewaves.'],
+      ['Vi','Vi','offmeta','Skill',['burst','statcheck'],'burst','Q Vault Breaker + W Armor Shred + Point-Click R',
+        'Sidestep her Q Vault Breaker with E! Once Q misses, you hard-win the extended Lethal Tempo fight.',
+        'Use E sideways to dodge Q charge; WARNING: Her R Cease and Desist follows your E2 snapback!',
+        'Use W shield to absorb her W 3rd-hit armor shred proc. Rush Greaves → BoRK → Shieldbow.',
+        'Do NOT eat full-charged Q Vault Breakers from top brush!',
+        'Respect Lv 3 & Lv 6 gank setup. You out-scale Vi massively in sidelanes and 5v5s.'],
+      ['Viego','Viego','top','Favored',['statcheck'],'statcheck','BoRK + Q %HP Passive + W Stun',
+        'Sidestep his W stun charge with E! You out-DPS him in lane and massively out-teamfight him.',
+        'Use E sideways to dodge W Spectral Maw stun; snap back if he tries to R-execute you.',
+        'Use W shield to absorb his Q double-auto burst. Deny his teamfight resets with Shieldbow!',
+        'Do NOT stand in his E Harrowed Path mist while his W stun is charged.',
+        'You beat him cleanly from Level 1 onward. Rush Greaves → BoRK → Shieldbow → IE.'],
+      ['Viktor','Viktor','offmeta','Skill',['ranged'],'ranged_ap','E Laser Poke + Q Speed + W Gravity Stun',
+        'D-Shield + Second Wind + Fleet! Dash OUT of his W Gravity Field with E/Q3 and run him down!',
+        'Use E to immediately exit his W Gravity Field before it stuns you—he has zero dashes!',
+        'Use W shield to absorb his Q empowered auto. At 1100g Greaves + Vamp he cannot kite you.',
+        'Do NOT stand inside his W Gravity Field for 1.5 seconds!',
+        'Concede Wave 1–3 poke. Freeze Wave 5 and punish his immobility before he gets E/Q upgrades.'],
+      ['Vladimir','Vladimir','top','Favored',['ranged'],'ranged_ap','Red-Bar Q3 Burst + W Pool Dodge + Sustain',
+        'Respect Red-Bar Q3! Force his W Pool (28s CD) with E + Q3, then kill him on the very next E!',
+        'E + Q3 right AFTER his Red Q expires—forces his 28s W Pool. Your E is back in 16s for a free kill!',
+        'HOLD R until AFTER his W Sanguine Pool ends! Use W shield to absorb his normal Q poke.',
+        'Do NOT walk into his Red-Bar Empowered Q3—back off for 2 seconds until it expires!',
+        'Push him in or freeze—Vlad has terrible early waveclear and hates long top lanes vs Yone.'],
+      ['Volibear','Volibear','top','Hard',['statcheck','burst'],'statcheck_heal','Q Stun + W2 Bite Heal + R Tower Disable',
+        'NEVER let him bite you TWICE (W2)! Dodge his E lightning ring with E, and NEVER stay low HP at tower!',
+        'Use E strictly to dash OUT of his E lightning shield ring and snap back before his 5s W2 comes up!',
+        'Use Q3 to interrupt/kite his Q run-up. Save R to dodge his R turret-disable slam.',
+        'Do NOT take extended trades where he lands a SECOND W bite (W2 heals massive HP!).',
+        'His passive auto-pushes waves to you. Farm safely under tower, rush Greaves → BoRK + Anti-Heal.'],
+
+      // --- W (2) ---
+      ['Warwick','Warwick','top','Hard',['statcheck'],'statcheck_heal','Extreme Low-HP Lifesteal + E Fear + R Suppress',
+        'Buy Executioner\'s (800g) early! Space his Q bite with max-range Q, and NEVER chase him at 20% HP!',
+        'Use E to kite his E Fear howl—Careful: his Q-hold follows your E2 snapback!',
+        'Buffer Q3 or R right as he leaps with R Infinite Duress to cancel his suppress! Apply Anti-Heal.',
+        'Do NOT ego-fight Warwick at 20% HP without Anti-Heal—it is ALWAYS a trap!',
+        'Let him push, freeze near your tower, and farm calmly. Warwick falls off a cliff in 5v5s.'],
+      ['Wukong','MonkeyKing','top','Hard',['burst','antiauto'],'burst','Passive Armor + Q Shred + Double R Knockup',
+        'Respect his Lv 1 E-start and Lv 6 double-R! Don\'t blow R on his W clone; out-scale at 2–3 items.',
+        'Use E to disengage his R Cyclone spin, OR snap back cleanly when he pops W clone.',
+        'Press W right as he E-dashes onto you to absorb Q bonk. Save R until his W clone is down.',
+        'Do NOT dump Q3 or R onto his W Decoy clone—wait 0.5s to confirm the real Wukong!',
+        'Concede Lv 1–2 if needed. Farm to BoRK + Shieldbow + Death\'s Dance; you out-scale in 5v5s.'],
+
+      // --- X (3) ---
+      ['Xayah','Xayah','offmeta','Skill',['ranged'],'ranged_ad','E Feather Root + R Featherstorm Untargetable',
+        'Watch her ground Feathers! Sidestep E Bladecaller root with E, and hold R until AFTER her R!',
+        'NEVER walk in a line between Xayah and her feathers! Use E sideways to dodge E root.',
+        'HOLD R until AFTER she uses R Featherstorm (she goes untargetable and dodges your R!).',
+        'Do NOT dump Q3/R while her R Featherstorm is up—bait it with E + Q3 first!',
+        'Sustain Lv 1–3 with D-Shield + Second Wind. At Greaves + BoRK you run her down when R is down.'],
+      ['Xerath','Xerath','offmeta','Favored',['ranged'],'ranged_ap','Long-Range Q/W Poke + E Stun + Zero Dashes',
+        'Dodge E stun = free kill! Keep minions between you and E, and run his zero-dash kit down every E!',
+        'Use E sideways to dodge E Shocking Orb stun—once E misses, he dies from 100% HP!',
+        'Use W shield to absorb Q poke. Cancel his R Rite of the Arcane instantly with Q3/R if close.',
+        'Do NOT walk in a straight line at him while his E Stun is up.',
+        'Concede Wave 1–2. Freeze Wave 5 and farm his immobile kit on repeat.'],
+      ['Xin Zhao','XinZhao','offmeta','Hard',['statcheck','burst'],'burst','Lv 2–3 E-Q3 Knockup All-In + R Invuln Ring',
+        'Respect Lv 2–3 burst! Fight INSIDE his R Crescent Guard ring (he blocks all damage from outside!).',
+        'Walk/E INSIDE his R ring if committing, OR snap back with E2 to kite out his 4s R completely!',
+        'Use W shield right as he E-dashes onto you. Rush Greaves → BoRK → Shieldbow and out-scale him.',
+        'Do NOT throw Q3 or R from OUTSIDE his R Crescent Guard ring—it deals 0 damage!',
+        'Concede Lv 1–3 prio cleanly. Xin Zhao top falls off hard past 2 items compared to Yone.'],
+
+      // --- Y (5) ---
+      ['Yasuo','Yasuo','top','Skill',['statcheck'],'burst','Lv 1–2 Minion Dash Mobility + Passive Shield',
+        'Pop his Passive shield with W first! Avoid fighting in huge minion waves—you out-duel him Lv 3–6+!',
+        'Use E to dodge his Q3 tornado! Note: Wind Wall blocks Q3 tornado, so dash WITH Q3 body or hold R!',
+        'ALWAYS pop his Passive shield with W before committing E. Your R goes right through Wind Wall!',
+        'Do NOT fight Yasuo Level 1–2 inside a full minion wave—he has infinite E dashes!',
+        'Respect Lv 1–2. From Level 3 + Greaves onward, Yone wins extended fights cleanly.'],
+      ['Yone','Yone','top','Skill',['statcheck','burst'],'burst','Mirror Matchup — Better E/Q3 Spacing & R Buffer',
+        'Whoever uses E FIRST usually loses if the other kites it! Match his E with E backwards, then punish CD!',
+        'Wait for enemy Yone to press E → kite his E with Q3/W → then press YOUR E when his is on 16s CD!',
+        'Buffer R into his Q3 or R! Hit 1100g Berserker\'s Greaves first—whoever gets Greaves first owns lane.',
+        'Do NOT mindlessly E forward into an even-HP mirror Yone when his E and Q3 are both up!',
+        'Wave spacing & 1100g Greaves tempo decide the mirror. Freeze Wave 5 if ahead and track his Q stacks.'],
+      ['Yorick','Yorick','top','Favored',['statcheck'],'statcheck','W Cage Trap + 4 Ghouls + Maiden Splitpush',
+        'Dodge E mist = ghouls ignore you! Save Q3/E to jump OUT of his W cage, rush BoRK, and melt Maiden!',
+        'Your E1 dashes over his W wall (and E2 snaps you right out of it!). Use E to dodge E mist.',
+        'Q3 and R both jump cleanly over his W cage! Kill his Maiden first whenever he overextends.',
+        'Do NOT waste Q3/E forward when his W cage is up—save them to dash OUT of his wall!',
+        'Rush Berserker\'s → BoRK. With BoRK + Vamp, you heal off his ghouls and Maiden and own the sidelane.'],
+      ['Yunara','Yunara','offmeta','Favored',['ranged'],'ranged_ad','Vow Magic Crits + Kanmei\'s Steps + Transcendent R',
+        'D-Shield + Second Wind! Give Lv 1–2 prio, then run her down at Lv 3/6 with E+Q3+R before she kites!',
+        'Use E + Q3 to force her Kanmei\'s Steps mobility, then R onto her before Transcend One\'s Self ramps!',
+        'Sidestep her transcendent laser slow with E. Rush Berserker\'s → BoRK (or Yun Tal) → Shieldbow → IE!',
+        'Do NOT eat free crit-magic poke Levels 1–2 for caster minions—give early CS cleanly!',
+        'Concede Wave 1–2, freeze Wave 5, and burst her down before she can kite in Transcendent state.',
+        { proNotes: 'Yunara (Patch 26.23 Ionian Marksman) brings Vow of the First Lands bonus magic damage on crits, spinning prayer bead/transcendent laser slows, and Kanmei\'s Steps kiting. In Top Lane, she bullies Levels 1–2 if you walk up carelessly, so take Doran\'s Shield + Second Wind + Fleet. Once you hit Level 3 and 1100g Berserker\'s Greaves, force her Kanmei\'s Steps mobility with E + Q3 and lock her down with R before she can kite in Transcend One\'s Self.' }],
+      ['Yuumi','Yuumi','offmeta','Favored',['ranged'],'enchanter','Q Poke + E Shield (Solo Top Troll Pick)',
+        'Freeest lane in League! Freeze Wave 5, farm 12 CS/min, take all 5 turret plates, and 1v9 the map!',
+        'Walk/E straight at her whenever she steps up—she has zero mobility and dies in 3 autos!',
+        'Rush Berserker\'s → BoRK/Yun Tal → IE and end the game at 18 minutes.',
+        'Do NOT get cocky and die to a Level 3 enemy jungle gank while diving her under tower!',
+        'Ward river against enemy jungler, take every plate, and snowball your massive gold lead across the map.'],
+
+      // --- Z (8) ---
+      ['Zaahen','Zaahen','top','Hard',['statcheck','burst'],'statcheck','Passive Determination (Bonus AD + REVIVE!) + Q2 Knockup + W Pull',
+        'NEVER take long brawls that cap his Determination bar (triggers REVIVE + massive AD)! Short E-Q3-W trades ONLY!',
+        'Short E → Q3 → W → auto → E2 snapback BEFORE his Q2 knockup or W Dreaded Return pull lands! Sidestep W pull!',
+        'Space his Q2 The Darkin Glaive knockup at max Q range! Hold R to dodge/punish his R Grim Deliverance slam!',
+        'Do NOT extend fights when his Determination bar is near full—you trigger his Revive and lose the 1v1!',
+        'Concede Lv 1–3 push if he stacks Determination. Rush Berserker\'s → BoRK → Shieldbow → IE (Executioner\'s/Steelcaps if behind) & out-teamfight him.',
+        {
+          firstBack: "Berserker's Greaves (1100g) + Vamp Scepter (or Executioner's)",
+          behindPivot: "Plated Steelcaps + Executioner's (800g) → Immortal Shieldbow",
+          proNotes: 'Zaahen (Patch 26.23 Darkin Glaive Fighter/Skirmisher) is a brutal stat-check top laner who builds Trinity Force + Plated Steelcaps + Stridebreaker + Death\'s Dance. His Passive "Cultivation of War" stacks Determination on attacks/abilities for huge bonus AD and a full REVIVE at max stacks. On Yone Top, NEVER brawl him into full Determination—discipline yourself to strict 2-second E-Q3-W-E2 trades and snap back before his Q2 knockup or W Dreaded Return pull lands. Sidestep W pull, space Q2 at max Q range, rush Berserker\'s → BoRK → Shieldbow → IE (pivoting to Steelcaps + Executioner\'s if behind), and out-scale him in 5v5 teamfights.'
+        }],
+      ['Zac','Zac','top','Favored',['tank','burst'],'tank','E Slingshot Engage + Blob Sustain + %HP Magic',
+        'Step on his blobs! Cancel his E Slingshot with Q3, rush BoRK + Mortal Reminder, and shred him!',
+        'Use E to dodge his E Slingshot landing and step on blobs while running him down.',
+        'HOLD Q3 to interrupt his E Slingshot jump mid-air! Use W shield to absorb his W/Q trades.',
+        'Do NOT ignore his blobs—step on them during trades to deny his healing!',
+        'Free BoRK scaling lane. Buy Executioner\'s if needed, farm cleanly, and melt him in sidelanes.'],
+      ['Zed','Zed','offmeta','Skill',['burst'],'burst','W Shadow Poke + R Death Mark Untargetable',
+        'Dodge his W-E-Q shurikens = he has 0 damage for 20s! Aim Q3/R directly BEHIND you when he presses R!',
+        'CHALLENGER TRICK: Zed ALWAYS lands directly behind you from his R—buffer Q3 or R behind you on exit!',
+        'Use W shield to absorb his R Death Mark pop! Immortal Shieldbow lifeline completely ruins his R.',
+        'Do NOT waste Q3 or R while his R Death Mark is available—he dodges it with R untargetability!',
+        'Punish his 20s W Shadow cooldown hard! Rush Greaves → BoRK → Shieldbow → Death\'s Dance.'],
+      ['Zeri','Zeri','offmeta','Favored',['ranged'],'ranged_ad','Q Skillshot Autos + E Wall-Ride + R Speed',
+        'Stand BEHIND minions (minions block 100% of her Q autos!). Force her E wall-ride, then kill her!',
+        'Fight inside your minion wave so her Q hits minions instead of you; stick to her with BoRK slow!',
+        'Hold R strictly for AFTER she uses E Spark Surge over a wall!',
+        'Do NOT chase her in open river with zero minions blocking her Q.',
+        'Concede Lv 1–2. Freeze Wave 5 inside your minions and run her down at 1100g Greaves.'],
+      ['Ziggs','Ziggs','offmeta','Favored',['ranged'],'ranged_ap','Q/E Poke + W Satchel Jump + Turret Execute',
+        'Sustain Q poke with D-Shield + Second Wind! Bait his W Satchel Charge (20s CD), then R onto him!',
+        'Use E sideways to dodge Q/E; force his W Satchel jump with Q3, then kill him on the next E!',
+        'Hold R for AFTER he burns W Satchel Charge! Never leave lane without TP or he deletes your tower.',
+        'Do NOT stand inside your minion wave where his Q hits both you and the casters.',
+        'Concede Lv 1–3 poke. At 1100g Greaves + Vamp, freeze Wave 5 and farm his immobile kit.'],
+      ['Zilean','Zilean','offmeta','Skill',['ranged'],'enchanter','Q Double-Bomb Stun + E 99% Slow + R Revive',
+        'Sidestep Q2 bomb stun! Force his R Chronoshift with E, snap back, or wait 5s for R buff to expire!',
+        'Use E to force his R Revive, then immediately E2 snapback—wait out his R buff, then kill him!',
+        'Use W shield to absorb Q bomb damage. Never tower-dive him while his R Revive is up!',
+        'Do NOT kill him while his R Chronoshift hourglass is glowing if you can wait 2 seconds for it to fade!',
+        'Free 10 CS/min lane. Sustain Q poke with Vamp Scepter + Second Wind and out-carry 5v5s.'],
+      ['Zoe','Zoe','offmeta','Skill',['ranged','burst'],'ranged_ap','E Sleepy Trouble Bubble + Q Paddle Star Nuke',
+        'HUGE COUNTER: Your E2 snapback CLEANSES her E Sleep if timed right! Punish her R Portal return spot!',
+        'Press E2 right as her E Sleep drowsy timer finishes—Yone E2 cleanses the sleep completely!',
+        'Aim Q3 or R directly at her R Portal Jump return spot! Keep minions between you and E Bubble.',
+        'Do NOT walk in open lane without minions blocking her E Bubble.',
+        'Sustain Lv 1–3 with D-Shield + Second Wind. Freeze Wave 5 and punish her zero-escape kit.'],
+      ['Zyra','Zyra','offmeta','Skill',['ranged'],'ranged_ap','E Snare + Plant Poke + R Stranglethorns',
+        'Dodge E Grasping Roots = free kill! Clear her plants with Q/W cleave and run her zero-dash kit down!',
+        'Use E sideways to dodge E root and R knockup—once E misses, she dies from 100% HP!',
+        'Use W cleave to wipe her plants AND get a shield! Sustain early with D-Shield + Second Wind.',
+        'Do NOT walk straight into her E root inside 2+ Thorn Spitter plants.',
+        'Concede Lv 1–3 poke. At 1100g Greaves + Vamp, freeze Wave 5 and farm her on repeat.']
+    ];
+
+    // Hydrate all 173 champions into full structured objects
+    const MATCHUPS = RAW_CHAMPS.map(row => {
+      const [name, ddragon, lane, difficulty, tags, presetKey, threatLabel, winRuleAdhd, eSpacing, q3wTrigger, doNotBuild, wavePlanAdhd, overrides = {}] = row;
+      const p = PRESETS[presetKey] || PRESETS.statcheck;
+      const id = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const diffLevel = difficulty === 'Hard' ? 3 : difficulty === 'Skill' ? 2 : 1;
+
+      const defaultProNotes = lane === 'top'
+        ? `High-elo Yone Top gameplan vs ${name} (${threatLabel}): ${winRuleAdhd} ${eSpacing} ${q3wTrigger} Wave & Tempo: ${wavePlanAdhd}`
+        : `Off-Meta Top Pick (${name}): ${name} relies on ${threatLabel.toLowerCase()} to cheese melee top laners. ${winRuleAdhd} ${eSpacing} Because top lane is a long lane, ${wavePlanAdhd} Hit your 1100g Berserker's Greaves + BoRK/Shieldbow spikes and punish their lack of a true frontline in 5v5s.`;
+
+      return {
+        id,
+        name,
+        ddragon,
+        lane, // 'top' | 'offmeta'
+        difficulty,
+        diffLevel,
+        tags,
+        threatLabel,
+        winRuleAdhd,
+        eSpacing,
+        q3wTrigger,
+        doNotBuild,
+        wavePlanAdhd,
+        summoners: overrides.summoners || p.summoners,
+        summonerWhy: overrides.summonerWhy || p.summonerWhy,
+        runes: overrides.runes || p.runes,
+        starter: overrides.starter || p.starter,
+        firstBack: overrides.firstBack || p.firstBack,
+        coreBuild: overrides.coreBuild || p.coreBuild,
+        situational: overrides.situational || p.situational,
+        behindPivot: overrides.behindPivot || p.behindPivot,
+        proNotes: overrides.proNotes || defaultProNotes
+      };
+    });
+
+    // =========================================================================
+    // 4. LANE CRISIS & 1V9 TEMPO SCENARIOS (MODAL)
+    // =========================================================================
+    const CRISIS_SCENARIOS = {
+      1: {
+        title: 'Camped / 0–2 Behind',
+        badge: 'Hit BoRK + Shieldbow Without Inting',
+        color: 'text-rose-300',
+        steps: [
+          { head: '1. Drop the Ego 1v1 Immediately', body: 'Going 0–4 trying to "outplay" a fed top laner ruins the game. Yone scales harder than 90% of top laners—your only job is reaching BoRK + Immortal Shieldbow.' },
+          { head: '2. Buy Vamp Scepter (900g) + Defensive Boots', body: 'If behind vs AD burst/stat-checks, pivot to Plated Steelcaps + Vamp Scepter (or Mercs vs AP/CC). You still hit 100% Crit at 2–3 items without dying on repeat.' },
+          { head: '3. Soak XP & Farm Side Camps', body: 'Give up risky caster minions. Catch waves cleanly under turret, take Krugs/Gromp on downtime, and aim for 8–9 CS/min.' },
+          { head: '4. Enter Teamfights 2 Seconds Late', body: 'Wait for enemy hard CC (Renekton W, Pantheon W, Zaahen Q2/W) to be used on your teammates, then E → R from fog onto their backline.' }
+        ]
+      },
+      2: {
+        title: 'Enemy Freezes on You',
+        badge: 'Break Freeze Using E-Q3-W + Jungle/Proxy',
+        color: 'text-cyan-300',
+        steps: [
+          { head: '1. NEVER Die for 2 Minions', body: 'Dying to break a freeze gives 300g AND keeps the wave frozen. Stay in 1400-unit XP range so you never fall 2 levels behind.' },
+          { head: '2. Bait Enemy AoE onto Your Wave', body: 'Hover at max Q range and sidestep their AoE (Darius Q, Zaahen Q, Renekton Q) so they accidentally damage your minions and break their own freeze.' },
+          { head: '3. Fog E → Q3 → W Safe Thinning', body: 'Walk into top brush, press E from fog, hit the wave with Q3 + W cleave to crash it, and IMMEDIATELY press E2 snapback before they can CC you.' },
+          { head: '4. Call Jungler strictly to Crash (or Proxy)', body: 'Ping "Assist Me" on the wave to crash it together. If jungler is bot, recall for Vamp/Boots or sneak behind turret to proxy 1 wave and reset.' }
+        ]
+      },
+      3: {
+        title: 'Won Lane → 1v9 Sidelane Conversion',
+        badge: '1-3-1 Tempo, TP Flanks & Zero ARAM',
+        color: 'text-amber-300',
+        steps: [
+          { head: '1. NEVER ARAM Mid at 15 Minutes!', body: 'Sharing XP and CS mid kills Yone\'s 10 CS/min level lead. Live in the sidelane opposite the next major objective (Bot for Baron, Top for Dragon).' },
+          { head: '2. Force 2 Enemies to Answer Your Split', body: 'Push Tier 2 with BoRK + Shieldbow. If 1 enemy answers, dive or take enemy jungle camps. If 2+ answer, back off into fog and use S2026 Unleashed TP to win the 5v3!' },
+          { head: '3. Master the Fog E → R Lockout Combo', body: 'Cast E from fog of war → press R → BUFFER Q3 or W during the 0.45s R lockout → weave autos → E2 snapback. CRITICAL: Always Flash BEFORE R (never R-Flash!).' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 5. RENDERING HELPERS
+    // =========================================================================
+    function getThreatBadge(tags) {
+      if (tags.includes('burst')) return { icon: '💥', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+      if (tags.includes('statcheck')) return { icon: '🪓', cls: 'bg-orange-500/20 text-orange-300 border-orange-500/40' };
+      if (tags.includes('antiauto')) return { icon: '🛡️', cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' };
+      if (tags.includes('tank')) return { icon: '🏔️', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+      return { icon: '🏹', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/40' };
+    }
+
+    function getDiffStyle(level) {
+      if (level === 3) return { dot: 'bg-red-500', pill: 'bg-red-500/15 text-red-300 border-red-500/35', text: 'Hard Matchup' };
+      if (level === 2) return { dot: 'bg-amber-400', pill: 'bg-amber-500/15 text-amber-300 border-amber-500/35', text: 'Skill Matchup' };
+      return { dot: 'bg-emerald-400', pill: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', text: 'Yone Favored' };
+    }
+
+    function getPortraitHtml(champ, sizeClass = 'w-11 h-11') {
+      const initials = champ.name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+      const imgUrl = champ.ddragon
+        ? `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/champion/${champ.ddragon}.png`
+        : '';
+      return `
+        <div class="${sizeClass} rounded-xl bg-gradient-to-br from-rose-950/90 via-slate-800 to-slate-900 border border-slate-700/80 overflow-hidden relative flex items-center justify-center shrink-0">
+          <span class="text-xs font-extrabold text-rose-200 tracking-wider select-none">${initials}</span>
+          ${imgUrl ? `<img src="${imgUrl}" alt="${champ.name}" loading="lazy"
+            class="absolute inset-0 w-full h-full object-cover"
+            onerror="this.style.display='none'" />` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. RENDER LANE SCOPE TABS, FILTER BAR & CHAMPION GRID
+    // =========================================================================
+    function renderLaneScopeBar() {
+      const total = MATCHUPS.length;
+      const coreCount = MATCHUPS.filter(c => c.lane === 'top').length;
+      const offCount = total - coreCount;
+
+      const tabs = [
+        { id: 'all', label: `All (${total})` },
+        { id: 'top', label: `Core Top (${coreCount})` },
+        { id: 'offmeta', label: `Off-Meta (${offCount})` }
+      ];
+
+      const bar = document.getElementById('laneScopeBar');
+      bar.innerHTML = tabs.map(t => {
+        const active = appState.laneScope === t.id;
+        return `
+          <button type="button" onclick="setLaneScope('${t.id}')"
+            class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all text-center ${
+              active
+                ? 'bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-md shadow-red-600/25'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+            }">
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById('filterBar');
+      bar.innerHTML = FILTERS.map(f => {
+        const active = appState.filter === f.id;
+        return `
+          <button type="button" onclick="setFilter('${f.id}')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 border ${
+              active
+                ? 'bg-rose-600 text-white border-rose-400 shadow-md shadow-rose-600/25'
+                : 'bg-obsidian/80 text-slate-400 border-slate-800 hover:border-slate-600 hover:text-slate-200'
+            }">
+            <span>${f.icon}</span>
+            <span>${f.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredMatchups() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return MATCHUPS.filter(c => {
+        const matchesLane = appState.laneScope === 'all' || c.lane === appState.laneScope;
+        const matchesFilter = appState.filter === 'all' || c.tags.includes(appState.filter);
+        const matchesQuery = !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.threatLabel.toLowerCase().includes(q) ||
+          c.tags.some(t => t.includes(q));
+        return matchesLane && matchesFilter && matchesQuery;
+      });
+    }
+
+    function renderChampGrid() {
+      const grid = document.getElementById('champGrid');
+      const countLabel = document.getElementById('champCountLabel');
+      const list = getFilteredMatchups();
+
+      countLabel.textContent = `Showing ${list.length} of ${MATCHUPS.length} matchups`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-8 text-center text-xs text-slate-400">
+            No champion matches "<span class="text-white font-semibold">${escapeHtml(appState.searchQuery)}</span>" in this filter.<br/>
+            <button type="button" onclick="resetAllFilters()" class="mt-2 px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/40 font-bold hover:bg-rose-600/30">
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(c => {
+        const selected = c.id === appState.selectedId;
+        const diff = getDiffStyle(c.diffLevel);
+        const threat = getThreatBadge(c.tags);
+        const isOff = c.lane === 'offmeta';
+        return `
+          <button type="button" onclick="selectChampion('${c.id}')"
+            class="group relative p-2 rounded-xl border text-left transition-all flex flex-col items-center gap-1.5 ${
+              selected
+                ? 'bg-rose-600/20 border-rose-400 ring-2 ring-rose-500/30 shadow-lg'
+                : 'bg-obsidian/70 border-slate-800/90 hover:bg-slate-800/70 hover:border-slate-600'
+            }">
+            ${isOff ? '<span class="absolute top-1 left-1 px-1 py-[1px] rounded text-[8px] font-black uppercase tracking-wider bg-slate-800/95 text-slate-400 border border-slate-700/80 z-10">OFF</span>' : ''}
+            <div class="relative">
+              ${getPortraitHtml(c, 'w-11 h-11')}
+              <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${diff.dot} ring-2 ring-obsidian" title="${diff.text}"></span>
+              <span class="absolute -bottom-1 -left-1 text-[10px] leading-none bg-obsidian/90 rounded-md px-0.5 py-0.5 border border-slate-700">${threat.icon}</span>
+            </div>
+            <span class="text-[11px] font-bold text-center leading-tight truncate w-full ${selected ? 'text-white' : 'text-slate-300 group-hover:text-white'}">
+              ${escapeHtml(c.name)}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. RENDER ACTIVE MATCHUP DASHBOARD
+    // =========================================================================
+    function renderMatchupCard() {
+      const container = document.getElementById('matchupCard');
+      const champ = MATCHUPS.find(c => c.id === appState.selectedId) || MATCHUPS[0];
+      if (!champ) return;
+
+      const diff = getDiffStyle(champ.diffLevel);
+      const threat = getThreatBadge(champ.tags);
+      const isAdhd = appState.mode === 'adhd';
+      const isBehind = appState.gameState === 'behind';
+      const isCore = champ.lane === 'top';
+
+      container.innerHTML = `
+        <!-- Banner Header -->
+        <div class="p-4 sm:p-5 bg-gradient-to-r from-red-950/55 via-panel to-obsidian border-b border-slate-800/90">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              ${getPortraitHtml(champ, 'w-14 h-14 sm:w-16 sm:h-16')}
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Yone vs. ${escapeHtml(champ.name)}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${diff.pill}">${diff.text}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${
+                    isCore
+                      ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+                      : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                  }">${isCore ? 'Core Top' : 'Off-Meta Pick'}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold border ${threat.cls}">
+                    <span>${threat.icon}</span>
+                    <span>${escapeHtml(champ.threatLabel)}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- In-Game State Toggle + Copy Plan Button -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center bg-obsidian border border-slate-700/80 rounded-xl p-1">
+                <button type="button" onclick="setGameState('even')"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                    !isBehind ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-slate-400 hover:text-white'
+                  }">
+                  Even / Ahead
+                </button>
+                <button type="button" onclick="setGameState('behind')"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                    isBehind ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'text-slate-400 hover:text-white'
+                  }">
+                  Behind / Camped
+                </button>
+              </div>
+              <button type="button" onclick="copyMatchupSummary()" title="Copy 1-line quick plan"
+                class="p-2 rounded-xl bg-obsidian hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-cyan-300 transition-all text-xs font-bold">
+                📋 Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="p-4 sm:p-5 space-y-4">
+
+          <!-- TOP 3 INSTANT MICRO TRIGGERS (ADHD-FIRST HIGH-CONTRAST CARDS) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- #1 Win Condition -->
+            <div class="p-3.5 rounded-xl bg-gradient-to-br from-rose-500/15 to-obsidian border border-rose-500/35">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-300 mb-1 flex items-center gap-1.5">
+                <span>🎯</span> #1 Win Condition
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-white leading-snug">
+                ${escapeHtml(champ.winRuleAdhd)}
+              </p>
+            </div>
+
+            <!-- E & Spacing Rule -->
+            <div class="p-3.5 rounded-xl bg-gradient-to-br from-orange-500/15 to-obsidian border border-orange-500/35">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 mb-1 flex items-center gap-1.5">
+                <span>👻</span> E (Soul Unbound) &amp; Spacing
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
+                ${escapeHtml(champ.eSpacing)}
+              </p>
+            </div>
+
+            <!-- Q3 / W / R Execution Trigger -->
+            <div class="p-3.5 rounded-xl bg-gradient-to-br from-cyan-500/15 to-obsidian border border-cyan-500/35">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1 flex items-center gap-1.5">
+                <span>🌪️</span> Q3 / W / R Execution
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
+                ${escapeHtml(champ.q3wTrigger)}
+              </p>
+            </div>
+          </div>
+
+          <!-- CHAMP SELECT SETUP STRIP (Summoners + Runes + Starter) -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <!-- Summoner Spells -->
+            <div class="md:col-span-4 p-3.5 rounded-xl bg-obsidian/90 border border-slate-800">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Summoner Spells</div>
+              <div class="text-sm font-extrabold text-cyan-300 mb-1">${escapeHtml(champ.summoners)}</div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(champ.summonerWhy)}</p>
+            </div>
+
+            <!-- Runes -->
+            <div class="md:col-span-5 p-3.5 rounded-xl bg-obsidian/90 border border-slate-800">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Runes &amp; Shards</div>
+              <div class="text-xs text-white font-bold mb-0.5">
+                <span class="text-amber-400">${escapeHtml(champ.runes.keystone)}</span> · ${escapeHtml(champ.runes.primary)}
+              </div>
+              <div class="text-[11px] text-slate-300 mb-1">
+                <span class="text-rose-300 font-semibold">Resolve:</span> ${escapeHtml(champ.runes.secondary)}
+              </div>
+              <div class="text-[11px] text-slate-400">
+                <span class="text-slate-500 font-semibold">Shards:</span> ${escapeHtml(champ.runes.shards)}
+              </div>
+            </div>
+
+            <!-- Starter Item -->
+            <div class="md:col-span-3 p-3.5 rounded-xl bg-obsidian/90 border border-slate-800">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Level 1 Starter</div>
+              <div class="text-sm font-extrabold text-amber-300">${escapeHtml(champ.starter)}</div>
+              <p class="text-[11px] text-slate-500 mt-1">Rush <strong class="text-slate-300">Berserker's (1100g)</strong> ASAP to hit 1.33s Q CD.</p>
+            </div>
+          </div>
+
+          <!-- PATCH 26.23 BUILD BLUEPRINT -->
+          <div class="rounded-xl bg-obsidian/90 border border-slate-800 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <span>🔨</span> Patch 26.23 Build Blueprint
+              </h3>
+              ${isBehind
+                ? '<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-extrabold uppercase">Behind / Camped Pivot Active</span>'
+                : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[10px] font-extrabold uppercase">1v9 Carry Spike Path</span>'}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <!-- Step 1 -->
+              <div class="p-3 rounded-xl bg-card border border-slate-700/70">
+                <div class="text-[10px] font-bold uppercase text-cyan-400 mb-1">1. First Back / Spike</div>
+                <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(champ.firstBack)}</div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="p-3 rounded-xl border transition-all ${
+                !isBehind
+                  ? 'bg-rose-500/15 border-rose-400/60 ring-1 ring-rose-500/30'
+                  : 'bg-card/60 border-slate-800 opacity-65'
+              }">
+                <div class="text-[10px] font-bold uppercase text-rose-300 mb-1">2. Core 2–3 Item Spike</div>
+                <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(champ.coreBuild)}</div>
+                <div class="text-[11px] text-slate-400 mt-1">Later: ${escapeHtml(champ.situational)}</div>
+              </div>
+
+              <!-- Step 3: Behind Pivot -->
+              <div class="p-3 rounded-xl border transition-all ${
+                isBehind
+                  ? 'bg-rose-500/15 border-rose-400 ring-1 ring-rose-500/40'
+                  : 'bg-card border-slate-700/70'
+              }">
+                <div class="text-[10px] font-bold uppercase ${isBehind ? 'text-rose-300' : 'text-amber-300'} mb-1">
+                  3. Behind / Camped Pivot
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(champ.behindPivot)}</div>
+              </div>
+            </div>
+
+            <!-- Anti-Trap Warning -->
+            <div class="p-3 rounded-xl bg-red-950/45 border border-red-500/40 flex items-start gap-2.5">
+              <span class="text-base leading-none mt-0.5">🚫</span>
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-300">Build / Play Trap: </span>
+                <span class="text-xs text-red-100 font-medium">${escapeHtml(champ.doNotBuild)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADAPTIVE MACRO SECTION (ADHD vs PRO COACH) -->
+          <div class="rounded-xl p-4 border ${
+            isAdhd
+              ? 'bg-amber-500/10 border-amber-500/30'
+              : 'bg-cyan-500/10 border-cyan-500/30'
+          }">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
+                isAdhd ? 'text-amber-300' : 'text-cyan-300'
+              }">
+                <span>${isAdhd ? '⚡' : '🧠'}</span>
+                <span>${isAdhd ? 'ADHD Wave & Tempo Cheat Sheet' : 'Pro Coach Deep-Dive (S2026 High-Elo Macro)'}</span>
+              </h3>
+              <button type="button" onclick="openCrisisModal()" class="text-[11px] font-bold text-rose-300 hover:underline">
+                Open Lane Crisis Flowchart →
+              </button>
+            </div>
+
+            ${isAdhd ? `
+              <p class="text-sm font-semibold text-white leading-relaxed mb-2.5">
+                ${escapeHtml(champ.wavePlanAdhd)}
+              </p>
+              ${isBehind ? `
+                <div class="p-2.5 rounded-lg bg-obsidian/80 border border-rose-500/35 text-xs text-rose-200">
+                  <strong class="text-white">Behind / Camped Protocol:</strong> Drop the ego 1v1 vs ${escapeHtml(champ.name)}. Buy Vamp Scepter + Defensive Boots/Shieldbow, farm sidewaves to your 2-item 100% crit spike, and enter teamfights 2 seconds late!
+                </div>
+              ` : `
+                <div class="flex flex-wrap gap-2 text-[11px]">
+                  <span class="px-2.5 py-1 rounded-lg bg-obsidian/80 border border-slate-700 text-slate-300">⚡ Spike: <strong class="text-white">Berserker's (1100g) &amp; BoRK</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-obsidian/80 border border-slate-700 text-slate-300">🌊 Macro: <strong class="text-white">1-3-1 Split + Unleashed TP</strong></span>
+                </div>
+              `}
+            ` : `
+              <p class="text-sm text-slate-200 leading-relaxed mb-3">
+                ${escapeHtml(champ.proNotes)}
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-obsidian/80 border border-slate-800">
+                  <div class="font-bold text-cyan-300 mb-1">Wave &amp; Return-Point Discipline</div>
+                  <p class="text-slate-300 leading-relaxed">${escapeHtml(champ.wavePlanAdhd)}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-obsidian/80 border border-slate-800">
+                  <div class="font-bold text-rose-300 mb-1">Fog E → R Lockout &amp; Sidewave Split</div>
+                  <p class="text-slate-300 leading-relaxed">Split opposite objective with S2026 Unleashed TP. In fights, cast <code class="text-cyan-300">E → R → buffer Q3/W during 0.45s lockout → autos → E2</code> (always Flash BEFORE R).</p>
+                </div>
+              </div>
+            `}
+          </div>
+
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. LOADING SCREEN CHECKLIST & SESSION TRACKER
+    // =========================================================================
+    function renderChecklist() {
+      const container = document.getElementById('checklistItems');
+      container.innerHTML = CHECKLIST_LABELS.map((item, idx) => {
+        const done = appState.checklist[idx];
+        return `
+          <button type="button" onclick="toggleCheck(${idx})"
+            class="w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
+              done
+                ? 'bg-emerald-500/10 border-emerald-500/40'
+                : 'bg-obsidian/80 border-slate-800 hover:border-slate-600'
+            }">
+            <div class="w-4 h-4 mt-0.5 rounded flex items-center justify-center border shrink-0 transition-all ${
+              done ? 'bg-emerald-500 border-emerald-400 text-slate-950 font-black text-[10px]' : 'border-slate-600'
+            }">
+              ${done ? '✓' : ''}
+            </div>
+            <div>
+              <div class="text-xs font-bold ${done ? 'text-emerald-300 line-through' : 'text-white'}">${item.title}</div>
+              <div class="text-[11px] text-slate-400 leading-snug">${item.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(idx) {
+      appState.checklist[idx] = !appState.checklist[idx];
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      appState.checklist = [false, false, false, false];
+      renderChecklist();
+      showToast('Checklist reset for next queue!');
+    }
+
+    function advanceSession() {
+      appState.sessionGames = (appState.sessionGames + 1) % 3;
+      const text = document.getElementById('sessionText');
+      const dot = document.getElementById('sessionDot');
+      if (appState.sessionGames === 0) {
+        text.textContent = 'Block: 0/2';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else if (appState.sessionGames === 1) {
+        text.textContent = 'Block: 1/2';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        showToast('Game 1 done! Hydrate & reset mental before Game 2.');
+      } else {
+        text.textContent = 'Block: 2/2 (STOP!)';
+        dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+        showToast('2-game ADHD block complete! Stop here to protect your mechanics & LP.');
+      }
+    }
+
+    // =========================================================================
+    // 9. INTERACTIONS & MODAL LOGIC
+    // =========================================================================
+    function setMode(mode) {
+      appState.mode = mode;
+      const btnAdhd = document.getElementById('btnModeAdhd');
+      const btnPro = document.getElementById('btnModePro');
+      if (mode === 'adhd') {
+        btnAdhd.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md';
+        btnPro.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white';
+      } else {
+        btnPro.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-gradient-to-r from-red-600 to-cyan-500 text-white shadow-md';
+        btnAdhd.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white';
+      }
+      renderMatchupCard();
+    }
+
+    function setLaneScope(scope) {
+      appState.laneScope = scope;
+      renderLaneScopeBar();
+      renderChampGrid();
+    }
+
+    function setFilter(filterId) {
+      appState.filter = filterId;
+      renderFilters();
+      renderChampGrid();
+    }
+
+    function resetAllFilters() {
+      appState.laneScope = 'all';
+      appState.filter = 'all';
+      appState.searchQuery = '';
+      document.getElementById('champSearch').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderLaneScopeBar();
+      renderFilters();
+      renderChampGrid();
+    }
+
+    function setGameState(state) {
+      appState.gameState = state;
+      renderMatchupCard();
+    }
+
+    function selectChampion(id) {
+      appState.selectedId = id;
+      appState.gameState = 'even';
+      renderChampGrid();
+      renderMatchupCard();
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('matchupSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('champSearch');
+      input.value = '';
+      appState.searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderChampGrid();
+      input.focus();
+    }
+
+    function openCrisisModal() {
+      document.getElementById('crisisModal').classList.remove('hidden');
+      selectCrisisScenario(1);
+    }
+
+    function hideCrisisModal() {
+      document.getElementById('crisisModal').classList.add('hidden');
+    }
+
+    function closeCrisisModal(e) {
+      if (e.target.id === 'crisisModal') hideCrisisModal();
+    }
+
+    function selectCrisisScenario(num) {
+      [1, 2, 3].forEach(i => {
+        const el = document.getElementById(`crisisTab${i}`);
+        if (i === num) {
+          el.className = 'p-3 rounded-xl border text-left transition-all bg-rose-500/20 border-rose-500 text-white shadow-md';
+        } else {
+          el.className = 'p-3 rounded-xl border text-left transition-all bg-obsidian border-slate-800 text-slate-300 hover:border-slate-600';
+        }
+      });
+
+      const sc = CRISIS_SCENARIOS[num];
+      document.getElementById('crisisAnswerBox').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <h3 class="font-extrabold text-white">${sc.title}</h3>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 ${sc.color}">${sc.badge}</span>
+        </div>
+        <div class="space-y-2.5">
+          ${sc.steps.map(s => `
+            <div class="p-3 rounded-xl bg-panel border border-slate-800/90">
+              <div class="text-xs font-extrabold ${sc.color} mb-0.5">${s.head}</div>
+              <p class="text-xs text-slate-200 leading-relaxed">${s.body}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Iframe-safe copy using document.execCommand('copy')
+    function copyMatchupSummary() {
+      const champ = MATCHUPS.find(c => c.id === appState.selectedId);
+      if (!champ) return;
+      const summary = `Yone vs ${champ.name} (${champ.difficulty}) | Summs: ${champ.summoners} | 1st Back: ${champ.firstBack} | Core: ${champ.coreBuild} | E: ${champ.eSpacing} | Q3/W/R: ${champ.q3wTrigger}`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = summary;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`Copied Yone vs ${champ.name} plan!`);
+      } catch (err) {
+        showToast('Could not copy automatically.');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION & KEYBOARD SHORTCUTS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('champSearch');
+      searchInput.addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', !appState.searchQuery);
+        renderChampGrid();
+      });
+
+      // Press '/' anywhere to focus champion search; Esc to close modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        } else if (e.key === 'Escape') {
+          hideCrisisModal();
+        }
+      });
+
+      renderLaneScopeBar();
+      renderFilters();
+      renderChampGrid();
+      renderMatchupCard();
+      renderChecklist();
+    });
+  </script>
+</body>
+</html>
